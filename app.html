@@ -1037,21 +1037,51 @@ body.light .toast{background:rgba(255,255,255,.97);}
 </div>
 
 <!-- MODAL ADV -->
+<div class="moverlay" id="m-sel-func-adv">
+  <div class="modal" style="padding:0;overflow:hidden">
+    <div style="padding:1.1rem 1.25rem .6rem"><div class="mtitle" style="margin:0">Advertir quem?</div></div>
+    <div id="sel-func-adv-lista" style="max-height:60vh;overflow-y:auto"></div>
+    <div class="sheet-item" style="justify-content:center;color:var(--t2);font-weight:600" onclick="closeModals()">Cancelar</div>
+  </div>
+</div>
+
 <div class="moverlay" id="m-adv">
   <div class="modal">
     <div class="mhandle"></div>
     <div class="mtitle">Nova advertência</div>
     <div class="msub" id="m-adv-sub"></div>
-    <div class="field"><label>Tipo</label>
+    <div class="field"><label>Grau</label>
+      <select id="adv-grau">
+        <option value="1a">1ª advertência</option>
+        <option value="2a">2ª advertência</option>
+        <option value="3a">3ª advertência</option>
+        <option value="suspensao">Suspensão</option>
+      </select>
+    </div>
+    <div class="field"><label>Modalidade</label>
+      <select id="adv-modalidade" onchange="advToggleImagem()">
+        <option value="verbal">Verbal</option>
+        <option value="escrita">Escrita</option>
+      </select>
+    </div>
+    <div class="field"><label>Motivo</label>
       <select id="adv-tipo">
         <option>Falta injustificada</option><option>Atraso recorrente</option>
         <option>Conduta inadequada</option><option>Descumprimento de norma</option><option>Outro</option>
       </select>
     </div>
     <div class="field"><label>Descrição</label><textarea id="adv-desc" rows="3"></textarea></div>
+    <div class="field" id="adv-imagem-box" style="display:none">
+      <label>Documento ou evidência (imagem)</label>
+      <input type="file" id="adv-imagem" accept="image/*" onchange="advPreviewImagem()" style="width:100%;font-size:13px;color:var(--t2)">
+      <div id="adv-imagem-preview" style="margin-top:8px;display:none">
+        <img id="adv-imagem-thumb" style="max-width:100%;max-height:180px;border-radius:10px;border:1px solid var(--b1)">
+        <button class="btn-xs" style="color:var(--r);margin-top:6px" onclick="advRemoverImagem()">Remover imagem</button>
+      </div>
+    </div>
     <div class="mactions">
       <button class="btn-sm" onclick="closeModals()">Cancelar</button>
-      <button class="btn" onclick="saveAdv()">Registrar</button>
+      <button class="btn" id="adv-btn-salvar" onclick="saveAdv()">Registrar</button>
     </div>
   </div>
 </div>
@@ -1184,6 +1214,8 @@ let feriados=new Set();
 let diasFeriasCpf=new Set();
 let diasAfastamentoCpf=new Set();
 let diasFolgaCompCpf=new Set(); // dias de folga compensatória (debitam jornada do banco)
+let tipoAfastDia={}; // cpf_data -> tipo do afastamento cadastrado (Atestado médico, Licença paternidade...)
+function nomeAfast(cpf,ds){ return tipoAfastDia[cpf+'_'+ds]||'Afastamento'; }
 let desligamentoCpf={}; // cpf -> data de desligamento (YYYY-MM-DD); depois dela não conta falta
 let perfilUsuario='admin'; let empresaAtual=null; // 'admin' ou 'encarregado' // Set de strings "YYYY-MM-DD"
 
@@ -1685,10 +1717,11 @@ async function loadBase(){
   // Separa dias de folga compensatória (debitam banco) dos demais afastamentos (ignoram o dia)
   const _tipoAfast={}; (afastTipos||[]).forEach(x=>{_tipoAfast[x.id]=x.tipo;});
   const _diasAfast=[], _diasFolga=[];
+  tipoAfastDia={};
   (afastDias||[]).forEach(x=>{
     const chave=x.cpf+'_'+String(x.data).split('T')[0];
     if(_tipoAfast[x.afastamento_id]==='Folga compensatória') _diasFolga.push(chave);
-    else _diasAfast.push(chave);
+    else { _diasAfast.push(chave); tipoAfastDia[chave]=_tipoAfast[x.afastamento_id]||'Afastamento'; }
   });
   diasAfastamentoCpf=new Set(_diasAfast);
   diasFolgaCompCpf=new Set(_diasFolga);
@@ -1905,8 +1938,8 @@ async function renderDash(c){
       let motivoAusencia=null;
       if(bats.length===0){
         if(diasFeriasCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(127,119,221,.15);color:#a99df5">Férias</span>';
-        else if(diasFolgaCompCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">Folga</span>';
-        else if(diasAfastamentoCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">Atestado</span>';
+        else if(diasFolgaCompCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">Folga compensatória</span>';
+        else if(diasAfastamentoCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">'+nomeAfast(f.cpf,hoje)+'</span>';
         else if(isFeriado(hoje)) motivoAusencia='<span class="chip" style="background:rgba(245,158,11,.15);color:var(--o)">Feriado</span>';
       }
       const stChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):at<=TOL?'<span class="chip g">Pontual</span>':`<span class="chip o">+${at}min</span>`;
@@ -2140,7 +2173,7 @@ async function reloadBatidas(){
         const dw=new Date(data+'T12:00:00').getDay();
         if(!temBatida){
           const ET={
-            folga:{t:'Folga compensada',c:'#D08700',b:'rgba(208,135,0,.13)'},
+            folga:{t:'Folga compensatória',c:'#D08700',b:'rgba(208,135,0,.13)'},
             ferias:{t:'Férias',c:'#7F77DD',b:'rgba(127,119,221,.13)'},
             afast:{t:'Afastamento',c:'#378ADD',b:'rgba(55,138,221,.13)'},
             falta:{t:'Falta',c:'#E24B4A',b:'rgba(226,75,74,.13)'},
@@ -2154,6 +2187,7 @@ async function reloadBatidas(){
           else if(feriados.has(data))k='feriado';
           else if(dw===0||dw===6)k='fds';
           et=ET[k];
+          if(k==='afast') et={...et, t:nomeAfast(cpf,data)};
         }
         const mostraSaldo = !temBatida
           ? (r.classe==='folga_comp')
@@ -3012,6 +3046,7 @@ async function confirmarAdd(){
     data_hora:new Date().toISOString(),
     data_hora_local:addCtx.data+'T'+hora,
     data_local:addCtx.data,tipo:'ENTRADA',origem:'MANUAL',motivo,
+    empresa_id:empresaAtual||1,
     sincronizado_em:new Date().toISOString()
   }).select();
   if(errIns){toast('Erro ao adicionar: '+errIns.message,'err');return;}
@@ -3670,10 +3705,10 @@ async function registrarDiaEspecial(cpf, nome, funcId, data, tipo){
   const id=Date.now();
   const {error:e1}=await sb.from('iw_afastamentos').insert({
     id, funcionario_id:funcId, funcionario_nome:nome, cpf,
-    tipo, data_inicio:data, data_fim:data, documento_path:null, documento_nome:null, observacao:null
+    tipo, data_inicio:data, data_fim:data, documento_path:null, documento_nome:null, observacao:null, empresa_id:empresaAtual||1
   });
   if(e1){ toast('Erro ao marcar: '+e1.message,'err'); return false; }
-  const {error:e2}=await sb.from('iw_afastamentos_dias').insert([{afastamento_id:id,funcionario_id:funcId,cpf,data}]);
+  const {error:e2}=await sb.from('iw_afastamentos_dias').insert([{afastamento_id:id,funcionario_id:funcId,cpf,data,empresa_id:empresaAtual||1}]);
   if(e2){ toast('Erro ao marcar dia: '+e2.message,'err'); return false; }
   return true;
 }
@@ -3686,7 +3721,7 @@ function abrirMenuDia(data, cpf, nome, statusAtual){
   const body=document.getElementById('m-dia-body');
   if(statusAtual==='folga'||statusAtual==='afast'){
     // dia já marcado → permitir remover
-    const rotulo=statusAtual==='folga'?'Folga compensada':'Atestado / afastamento';
+    const rotulo=statusAtual==='folga'?'Folga compensatória':nomeAfast(cpf,data);
     body.innerHTML=`<div style="font-size:13px;color:var(--t2);margin-bottom:1rem">Hoje marcado como <b style="color:var(--t1)">${rotulo}</b>.</div>
       <button class="btn-sm" style="width:100%;color:var(--r);border-color:var(--r)" onclick="removerMarcacaoDia()">Remover marcação deste dia</button>`;
   } else {
@@ -3695,8 +3730,8 @@ function abrirMenuDia(data, cpf, nome, statusAtual){
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="btn-sm" style="width:100%;text-align:left" onclick="lancarDiaInteiro()">✅ Trabalhou o dia todo <span style="color:var(--t3);font-size:11px">lança as 4 batidas de uma vez</span></button>
         <button class="btn-sm" style="width:100%;text-align:left" onclick="lancarBatidaDia()">🕐 Lançar batida avulsa <span style="color:var(--t3);font-size:11px">uma batida por vez</span></button>
-        <button class="btn-sm" style="width:100%;text-align:left" onclick="marcarDia('Folga compensatória')">🌙 Folga compensada <span style="color:var(--t3);font-size:11px">(debita banco de horas)</span></button>
-        <button class="btn-sm" style="width:100%;text-align:left" onclick="marcarDia('Atestado médico')">📄 Atestado / abono <span style="color:var(--t3);font-size:11px">(não conta falta)</span></button>
+        <button class="btn-sm" style="width:100%;text-align:left" onclick="marcarDia('Folga compensatória')">🌙 Folga compensatória <span style="color:var(--t3);font-size:11px">(debita banco de horas)</span></button>
+        <button class="btn-sm" style="width:100%;text-align:left" onclick="marcarDia('Atestado médico')">📄 Atestado médico <span style="color:var(--t3);font-size:11px">(não conta falta)</span></button>
       </div>`;
   }
   document.getElementById('m-dia').classList.add('open');
@@ -3763,7 +3798,7 @@ async function marcarDia(tipo){
   if(!temAcesso('atestados')){toast('Disponível nos planos pagos.','info');closeModals();return;}
   const ok=await registrarDiaEspecial(diaCtx.cpf,diaCtx.nome,diaCtx.funcId,diaCtx.data,tipo);
   if(!ok)return;
-  toast(tipo==='Folga compensatória'?'Folga compensada registrada!':'Dia marcado!','ok');
+  toast(tipo==='Folga compensatória'?'Folga compensatória registrada!':'Dia marcado!','ok');
   closeModals();
   await loadBase();
   await reloadBatidas();
@@ -3819,7 +3854,7 @@ async function salvarAfastamento(){
 
   const{error:insErr}=await sb.from('iw_afastamentos').insert({
     id, funcionario_id:afastCtx.funcId, funcionario_nome:afastCtx.nome, cpf:afastCtx.cpf,
-    tipo, data_inicio:inicio, data_fim:fim, documento_path, documento_nome, observacao:obs||null
+    tipo, data_inicio:inicio, data_fim:fim, documento_path, documento_nome, observacao:obs||null, empresa_id:empresaAtual||1
   });
   if(insErr){
     toast('Erro ao salvar: '+insErr.message,'err');
@@ -3831,7 +3866,7 @@ async function salvarAfastamento(){
   for(let d=new Date(inicio+'T12:00:00');d<=new Date(fim+'T12:00:00');d.setDate(d.getDate()+1)){
     const ds=d.toISOString().split('T')[0];
     const dw=d.getDay();
-    if(dw>=1&&dw<=5) dias.push({afastamento_id:id,funcionario_id:afastCtx.funcId,cpf:afastCtx.cpf,data:ds});
+    if(dw>=1&&dw<=5) dias.push({afastamento_id:id,funcionario_id:afastCtx.funcId,cpf:afastCtx.cpf,data:ds,empresa_id:empresaAtual||1});
   }
   if(dias.length) await sb.from('iw_afastamentos_dias').insert(dias);
 
@@ -4265,7 +4300,8 @@ async function saveFerias(){
     data_fim:fim||null,
     dias_gozados:gozados,
     status:!ini?'pendente':fim&&fim<=new Date().toISOString().split('T')[0]?'concluida':'em_gozo',
-    observacao:obs||null
+    observacao:obs||null,
+    empresa_id:empresaAtual||1
   };
 
   let feriasId;
@@ -4286,7 +4322,7 @@ async function saveFerias(){
     for(let d=new Date(ini+'T12:00:00');d<=new Date(fim+'T12:00:00');d.setDate(d.getDate()+1)){
       const ds=d.toISOString().split('T')[0];
       const dw=d.getDay();
-      if(dw>=1&&dw<=5) novosDias.push({ferias_id:feriasId,funcionario_id:ferCtx.funcId,cpf:ferCtx.cpf,data:ds});
+      if(dw>=1&&dw<=5) novosDias.push({ferias_id:feriasId,funcionario_id:ferCtx.funcId,cpf:ferCtx.cpf,data:ds,empresa_id:empresaAtual||1});
     }
   }
   // 2) Trava de segurança: confere quantos dias antigos existem para ESTA férias
@@ -4616,14 +4652,20 @@ async function delEntrega(id){
 
 function renderAdv(c){
   if(!temAcesso('adv')){c.innerHTML=cardUpgrade('adv','essencial');return;}
-  c.innerHTML=`<div class="srow"><h3>Advertências</h3><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--t2)">${advertencias.length} total</span><button class="btn-sm" onclick="gerarRelAdv()" style="white-space:nowrap;display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>PDF</button></div></div><div id="al"></div>`;
+  c.innerHTML=`<div class="srow"><h3>Advertências</h3><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--t2)">${advertencias.length} total</span><button class="btn-sm" onclick="novaAdvertencia()" style="white-space:nowrap;background:var(--acc);color:#000;font-weight:600">+ Nova</button><button class="btn-sm" onclick="gerarRelAdv()" style="white-space:nowrap;display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>PDF</button></div></div><div id="al"></div>`;
   const al=document.getElementById('al');
   if(!advertencias.length){al.innerHTML='<div class="empty">Nenhuma advertência.</div>';return;}
   let advHtml='<div class="fgrid2">';
+  const GRAU_LBL={'1a':'1ª advertência','2a':'2ª advertência','3a':'3ª advertência','suspensao':'Suspensão'};
   advertencias.forEach(a=>{
+    const grauChip=a.grau?`<span class="chip" style="background:rgba(127,119,221,.15);color:#a99df5">${GRAU_LBL[a.grau]||a.grau}</span>`:'';
+    const modChip=a.modalidade?`<span class="chip" style="background:${a.modalidade==='escrita'?'rgba(56,189,248,.13);color:#7dd3fc':'rgba(138,138,154,.15);color:var(--t2)'}">${a.modalidade==='escrita'?'Escrita':'Verbal'}</span>`:'';
+    const imgHtml=a.imagem_url?`<div style="margin-top:8px"><img src="${a.imagem_url}" onclick="window.open('${a.imagem_url}','_blank')" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--b1);cursor:pointer" title="Clique para ampliar"></div>`:'';
     advHtml+=`<div class="advcard">
-      <div style="font-size:13px;font-weight:700;margin-bottom:3px">${(a.funcionario_nome||'').split(' ')[0]} <span class="chip o">${a.tipo||''}</span></div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:5px">${(a.funcionario_nome||'').split(' ')[0]} <span class="chip o">${a.tipo||''}</span></div>
+      ${(grauChip||modChip)?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">${grauChip}${modChip}</div>`:''}
       <div style="font-size:12px;color:var(--t2);line-height:1.5">${a.descricao||'Sem descrição'}</div>
+      ${imgHtml}
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
         <span style="font-size:11px;color:var(--t3)">${a.data_registro||''}</span>
         <button class="btn-xs" style="color:var(--r);border-color:rgba(248,113,113,.3)" onclick="delAdv(${a.id})">Remover</button>
@@ -4639,15 +4681,93 @@ async function delAdv(id){
 }
 
 // ===== MODAIS =====
-function openModalAdv(func){currentAdvFunc=func;document.getElementById('m-adv-sub').textContent='Funcionário: '+func.nome.split(' ')[0];document.getElementById('m-adv').classList.add('open');}
+// Seletor de funcionário para nova advertência (aba Advertências — serve admin e encarregado)
+function novaAdvertencia(){
+  const lista=funcionarios.filter(f=>f.ativo!==false);
+  if(!lista.length){toast('Nenhum funcionário ativo.','info');return;}
+  document.getElementById('sel-func-adv-lista').innerHTML=lista.map(f=>`<div class="sheet-item" onclick='selFuncAdv(${f.id})'><span style="width:32px;height:32px;border-radius:50%;background:${f.color||'#10b981'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;flex-shrink:0">${f.nome[0]}</span> ${f.nome}</div>`).join('');
+  document.getElementById('m-sel-func-adv').classList.add('open');
+}
+function selFuncAdv(id){
+  const f=funcionarios.find(x=>x.id===id);
+  if(!f)return;
+  document.getElementById('m-sel-func-adv').classList.remove('open');
+  setTimeout(()=>openModalAdv({id:f.id,nome:f.nome,cpf:f.cpf||''}),180);
+}
+function openModalAdv(func){
+  currentAdvFunc=func;
+  document.getElementById('m-adv-sub').textContent='Funcionário: '+func.nome.split(' ')[0];
+  document.getElementById('adv-grau').value='1a';
+  document.getElementById('adv-modalidade').value='verbal';
+  document.getElementById('adv-desc').value='';
+  advRemoverImagem();
+  advToggleImagem();
+  document.getElementById('m-adv').classList.add('open');
+}
+// O campo de imagem só aparece quando a advertência é escrita
+function advToggleImagem(){
+  const esc=document.getElementById('adv-modalidade').value==='escrita';
+  document.getElementById('adv-imagem-box').style.display=esc?'block':'none';
+}
+let advImagemFile=null;
+function advPreviewImagem(){
+  const inp=document.getElementById('adv-imagem');
+  const f=inp.files&&inp.files[0];
+  if(!f)return;
+  advImagemFile=f;
+  const rd=new FileReader();
+  rd.onload=e=>{
+    document.getElementById('adv-imagem-thumb').src=e.target.result;
+    document.getElementById('adv-imagem-preview').style.display='block';
+  };
+  rd.readAsDataURL(f);
+}
+function advRemoverImagem(){
+  advImagemFile=null;
+  const inp=document.getElementById('adv-imagem'); if(inp) inp.value='';
+  const pv=document.getElementById('adv-imagem-preview'); if(pv) pv.style.display='none';
+}
 function closeModals(){document.querySelectorAll('.moverlay').forEach(m=>m.classList.remove('open'));currentAdvFunc=null;editCtx=null;addCtx=null;}
 document.querySelectorAll('.moverlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModals();}));
 
 async function saveAdv(){
   if(!currentAdvFunc)return;
-  const adv={id:Date.now(),funcionario_id:currentAdvFunc.id,funcionario_nome:currentAdvFunc.nome,tipo:document.getElementById('adv-tipo').value,descricao:document.getElementById('adv-desc').value,data_registro:new Date().toLocaleDateString('pt-BR'),criado_em:new Date().toISOString()};
-  await sb.from('iw_advertencias').upsert(adv);
-  advertencias.unshift(adv);document.getElementById('adv-desc').value='';toast('Advertência registrada.','ok');closeModals();
+  const btn=document.getElementById('adv-btn-salvar');
+  btn.disabled=true; btn.textContent='Salvando...';
+  const grau=document.getElementById('adv-grau').value;
+  const modalidade=document.getElementById('adv-modalidade').value;
+  const advId=Date.now();
+  let imagem_url=null;
+  // Imagem (só advertência escrita): vai para o bucket 'advertencias'
+  if(modalidade==='escrita' && advImagemFile){
+    const ext=(advImagemFile.name.split('.').pop()||'jpg').toLowerCase();
+    const caminho=(empresaAtual||1)+'/adv_'+advId+'.'+ext;
+    const {error:upErr}=await sb.storage.from('advertencias').upload(caminho, advImagemFile, {upsert:true});
+    if(upErr){
+      toast('Erro ao enviar imagem: '+upErr.message,'err');
+      btn.disabled=false; btn.textContent='Registrar'; return;
+    }
+    const {data:pub}=sb.storage.from('advertencias').getPublicUrl(caminho);
+    imagem_url=pub?.publicUrl||caminho;
+  }
+  const adv={
+    id:advId,
+    funcionario_id:currentAdvFunc.id,
+    funcionario_nome:currentAdvFunc.nome,
+    tipo:document.getElementById('adv-tipo').value,
+    grau, modalidade, imagem_url,
+    descricao:document.getElementById('adv-desc').value,
+    data_registro:new Date().toLocaleDateString('pt-BR'),
+    criado_em:new Date().toISOString(),
+    empresa_id:empresaAtual||1
+  };
+  const {error}=await sb.from('iw_advertencias').upsert(adv);
+  btn.disabled=false; btn.textContent='Registrar';
+  if(error){ toast('Erro ao salvar: '+error.message,'err'); return; }
+  advertencias.unshift(adv);
+  advRemoverImagem();
+  toast('Advertência registrada.','ok');
+  closeModals();
   if(currentTab==='adv')renderAdv(document.getElementById('content'));
 }
 async function saveFunc(){
@@ -5096,9 +5216,9 @@ async function gerarEspelhoPonto(cpfDireto, perDireto, simples){
       } else if(diasFeriasCpf.has(cpf+'_'+data)){
         colBatidas='— Férias —';
       } else if(diasFolgaCompCpf.has(cpf+'_'+data)){
-        colBatidas='— Folga compensada —';
+        colBatidas='— Folga compensatória —';
       } else if(diasAfastamentoCpf.has(cpf+'_'+data)){
-        colBatidas='— Afastamento —';
+        colBatidas='— '+nomeAfast(cpf,data)+' —';
       } else if(r.classe==='util' && !r.emAndamento && jMin){
         colBatidas='— Falta —'; totFaltas++;
       } else {

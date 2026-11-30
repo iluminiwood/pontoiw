@@ -164,6 +164,7 @@ let filtroDias=null; // null | 'falta' | 'atraso' — filtra a lista de dias
 let diasFeriasCpf=new Set();
 let diasFolgaCompCpf=new Set();
 let diasAfastamentoCpf=new Set();
+let tipoAfastamentoDia={}; // cpf_data -> tipo cadastrado no app (Atestado médico, Licença paternidade...)
 let feriados=new Set();
 
 // Jornada da empresa (preenchida do servidor)
@@ -363,7 +364,17 @@ async function carregarConfig(){
   const {data:esp}=await sb.rpc('portal_meus_dias_especiais',{p_cpf:colab.cpf});
   if(esp?.ok){
     diasFeriasCpf=new Set((esp.ferias_dias||[]).map(d=>colab.cpf+'_'+d.data));
-    diasAfastamentoCpf=new Set((esp.afastamentos_dias||[]).map(d=>colab.cpf+'_'+d.data));
+    // Afastamentos: folga compensatória desconta a jornada do banco (igual ao app);
+    // os demais tipos só deixam o dia fora do cálculo.
+    const _folga=[], _afast=[];
+    tipoAfastamentoDia={};
+    (esp.afastamentos_dias||[]).forEach(d=>{
+      const chave=colab.cpf+'_'+String(d.data).split('T')[0];
+      if(d.tipo==='Folga compensatória') _folga.push(chave);
+      else { _afast.push(chave); tipoAfastamentoDia[chave]=d.tipo||'Afastamento'; }
+    });
+    diasFolgaCompCpf=new Set(_folga);
+    diasAfastamentoCpf=new Set(_afast);
   }
 }
 function diffMin(h1,h2){return toMin(h2)-toMin(h1);}
@@ -454,9 +465,9 @@ async function carregarDados(){
     } else if(diasFeriasCpf.has(colab.cpf+'_'+ds)){
       etq='<span class="etq ferias">Férias</span>';
     } else if(diasFolgaCompCpf.has(colab.cpf+'_'+ds)){
-      etq='<span class="etq folga">Folga</span>';
+      etq='<span class="etq folga">Folga compensatória</span>';
     } else if(diasAfastamentoCpf.has(colab.cpf+'_'+ds)){
-      etq='<span class="etq folga">Atestado</span>';
+      etq='<span class="etq folga">'+(tipoAfastamentoDia[colab.cpf+'_'+ds]||'Afastamento')+'</span>';
     } else if(isDiaUtil(ds)&&ds<hoje){
       etq='<span class="etq falta">Falta</span>'; ehFalta=true; diasFalta.push(ds);
     } else {
