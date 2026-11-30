@@ -7,7 +7,7 @@
 <link rel="shortcut icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>IW · Gestão de Ponto</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Cabinet+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -18,7 +18,7 @@
   --gd:rgba(61,214,140,.12);--rd:rgba(248,113,113,.12);--od:rgba(251,146,60,.12);
   --bld:rgba(96,165,250,.12);--ad:rgba(16,185,129,.12);--pud:rgba(192,132,252,.12);
   --t1:#f0f0f2;--t2:#8888a0;--t3:#44444e;
-  --font:'Cabinet Grotesk',sans-serif;--mono:'DM Mono',monospace;
+  --font:'IBM Plex Sans',system-ui,sans-serif;--mono:'IBM Plex Mono',monospace;
   --r4:4px;--r8:8px;--r12:12px;--r16:16px;
 }
 [data-theme="light"]{
@@ -96,6 +96,19 @@ body{font-family:var(--font);background:var(--bg);color:var(--t1);font-size:14px
 .sheet-item:hover{background:var(--s2);}
 .sheet-item:active{background:var(--b1);}
 .sheet-icon{width:26px;text-align:center;font-size:17px;flex-shrink:0;}
+/* Topo com as abas dentro (identidade IW Ponto) */
+.topbar{gap:12px;min-height:60px;}
+.tb-brand{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--t1);cursor:pointer;user-select:none;white-space:nowrap;}
+.tb-brand:hover{color:var(--acc);}
+.topbar .tb-nav{background:none;margin:0 auto 0 28px;padding:0;gap:4px;border-radius:0;}
+.topbar .tb-nav .seg{flex:none;padding:8px 14px;font-size:14px;border-radius:8px;}
+.topbar .tb-nav .seg.on{background:var(--ad);color:var(--acc);box-shadow:none;font-weight:500;}
+#tabs-admin .subtabs{padding-top:.75rem;}
+@media(max-width:760px){
+  .topbar{flex-wrap:wrap;}
+  .topbar .tb-nav{order:3;width:100%;margin:2px 0 0;}
+  .topbar .tb-nav .seg{flex:1;padding:8px 4px;font-size:13px;}
+}
 .content{flex:1;overflow-y:auto;padding:1rem 1.25rem .5rem;}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:1rem;}
 .kcard{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r12);padding:.85rem 1rem;}
@@ -209,7 +222,6 @@ tr:hover td{background:rgba(255,255,255,.02);}
   .nl{font-size:10px;max-width:70px;}
   .ni{width:22px;height:22px;}
   .topbar{padding:1rem 3rem;}
-  .tb-brand{font-size:12px;}
   .filter-bar{gap:12px;margin-bottom:1.25rem;}
   .filter-bar select{font-size:14px;padding:10px 14px;border-radius:10px;}
   table{font-size:15px;}
@@ -308,6 +320,40 @@ body.light .toast{background:rgba(255,255,255,.97);}
 /* Grid 2 colunas responsivo — abas gerais */
 .hidden{display:none!important}
 .mono{font-family:var(--mono)}
+/* ===== Início ===== */
+.ini{display:flex;flex-direction:column;gap:22px;max-width:1280px;margin:0 auto;padding:.5rem 0 2rem}
+.ini-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ini-ola{font-size:28px;font-weight:600;letter-spacing:-.4px}
+.ini-sub{font-size:15px;color:var(--t2);margin-top:4px}
+.ini-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ini-kpi{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.ini-kpi-l{font-size:13px;color:var(--t2)}
+.ini-kpi-v{font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.5px;line-height:1.1}
+.ini-kpi-s{font-size:12px;color:var(--t2)}
+.ini-cols{display:grid;grid-template-columns:1.45fr 1fr;gap:14px;align-items:start}
+.ini-card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:18px 20px 6px}
+.ini-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.ini-card-t{font-size:16px;font-weight:600}
+.ini-card-x{font-size:12px;color:var(--t2)}
+.ini-item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid var(--b1)}
+.ini-item.clic{cursor:pointer}
+.ini-item.clic:hover{background:var(--s2)}
+.ini-ico{width:36px;height:36px;flex:none;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.ini-acao{font-size:13px;font-weight:500;color:var(--acc);white-space:nowrap}
+.ini-pessoa{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--b1)}
+.ini-av{position:relative;width:34px;height:34px;flex:none;border-radius:99px;background:var(--ad);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.ini-av span{position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:99px;border:2px solid var(--s1)}
+.ini-news-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:-10px;flex-wrap:wrap}
+.ini-news{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ini-news-card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;transition:border-color .15s}
+.ini-news-card:hover{border-color:var(--acc)}
+.ini-news-cat{font-size:11px;font-weight:600;letter-spacing:.06em}
+.ini-news-tit{font-size:15px;font-weight:600;line-height:1.35}
+.ini-news-res{font-size:13px;color:var(--t2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ini-news-pe{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px;font-size:11px;color:var(--t2)}
+.ini-link{font-size:13px;font-weight:500;color:var(--acc);cursor:pointer}
+@media(max-width:1000px){.ini-cols{grid-template-columns:1fr}.ini-news{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.ini-kpis{grid-template-columns:1fr 1fr}.ini-news{grid-template-columns:1fr}.ini-ola{font-size:22px}.ini-kpi-v{font-size:24px}.ini-acao{display:none}}
 .fer-alerta{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:10px;line-height:1.45}
 .fer-alerta.o{background:var(--od);color:var(--t1);border:1px solid rgba(234,88,12,.3)}
 .fer-alerta.o svg{color:var(--o)}
@@ -499,7 +545,13 @@ body.light .toast{background:rgba(255,255,255,.97);}
 
 <div id="app">
   <div class="topbar">
-    <div class="tb-brand">IW · Ponto</div>
+    <div class="tb-brand" onclick="goTab('dash')" role="button" tabindex="0" title="Ir para o Início">IW Ponto</div>
+    <div class="segbar tb-nav" id="segbar-admin" style="display:none">
+      <div class="seg on" onclick="goGrupo('inicio')" id="g-inicio">Início</div>
+      <div class="seg" onclick="goGrupo('ponto')" id="g-ponto">Ponto</div>
+      <div class="seg" onclick="goGrupo('equipe')" id="g-equipe">Equipe</div>
+      <div class="seg" onclick="goGrupo('gestao')" id="g-gestao">Gestão</div>
+    </div>
     <div class="tb-right">
       <div class="tb-sync"><span class="sdot" id="sdot"></span><span id="slbl">—</span></div>
       <button class="theme-toggle" onclick="toggleTheme()" id="theme-btn" title="Alternar tema"></button>
@@ -511,12 +563,6 @@ body.light .toast{background:rgba(255,255,255,.97);}
   
   
   <div id="tabs-admin" style="display:none">
-    <div class="segbar" id="segbar-admin">
-      <div class="seg on" onclick="goGrupo('inicio')" id="g-inicio">Início</div>
-      <div class="seg" onclick="goGrupo('ponto')" id="g-ponto">Ponto</div>
-      <div class="seg" onclick="goGrupo('equipe')" id="g-equipe">Equipe</div>
-      <div class="seg" onclick="goGrupo('gestao')" id="g-gestao">Gestão</div>
-    </div>
     <div class="subtabs" id="subtabs-admin"></div>
   </div>
   <div class="tabs" id="tabs-enc" style="display:none">
@@ -1756,7 +1802,7 @@ async function doSignup(){
   document.getElementById('login').style.display='none';
   document.getElementById('app').style.cssText='display:flex;flex-direction:column;';
   await initApp();
-  document.getElementById('tabs-admin').style.display='block';
+  document.getElementById('tabs-admin').style.display='block';document.getElementById('segbar-admin').style.display='flex';
   document.getElementById('btn-config').style.display='';
   goTab('dash');
   resetSession();
@@ -1820,7 +1866,7 @@ async function doLogin(){
     if(!temAcesso('encarregado')){toast('Login de encarregado disponível no plano Pro.','info');await doLogout();return;}
     document.getElementById('tabs-enc').style.display='flex';
   } else {
-    document.getElementById('tabs-admin').style.display='block';
+    document.getElementById('tabs-admin').style.display='block';document.getElementById('segbar-admin').style.display='flex';
     document.getElementById('btn-config').style.display='';
   }
   goTab('dash');
@@ -1852,7 +1898,7 @@ async function checkExistingSession(){
     if(perfilUsuario==='encarregado'){
       document.getElementById('tabs-enc').style.display='flex';
     } else {
-      document.getElementById('tabs-admin').style.display='block';
+      document.getElementById('tabs-admin').style.display='block';document.getElementById('segbar-admin').style.display='flex';
       document.getElementById('btn-config').style.display='';
     }
     goTab('dash');
@@ -1873,7 +1919,7 @@ async function doLogout(){
   ['sempresa','snome','semail','spw'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
   toggleAuthView('login');
   document.querySelectorAll('.tab').forEach(t=>{t.style.display='';t.classList.remove('on');});
-  document.getElementById('tabs-admin').style.display='none';
+  document.getElementById('tabs-admin').style.display='none';document.getElementById('segbar-admin').style.display='none';
   document.getElementById('tabs-enc').style.display='none';
   document.getElementById('btn-config').style.display='none';
   const bpOut=document.getElementById('badge-plano');
@@ -1999,6 +2045,7 @@ function goTab(tab){
 }
 
 // ===== DASHBOARD =====
+let usuarioNomeDash=null;
 async function renderDash(c){
   // Checklist de onboarding (só admin, só quando incompleto)
   if(perfilUsuario==='admin' && !checklistCompleto()){
@@ -2050,7 +2097,7 @@ async function renderDash(c){
     </div>`;
     return;
   }
-  const hoje=new Date().toISOString().split('T')[0];
+  const hoje=_fHoje();
   const dow=new Date().getDay();
   const{data:rh}=await sb.from('iw_registros_ponto').select('*').eq('data_local',hoje).order('id').limit(500);
   const regsHoje=rh||[];
@@ -2066,7 +2113,7 @@ async function renderDash(c){
   });
 
   // Banco geral do mês
-  const mesIni=new Date().toISOString().slice(0,7)+'-01';
+  const mesIni=hoje.slice(0,7)+'-01';
   const{data:rm}=await sb.from('iw_registros_ponto').select('cpf,data_local,data_hora_local,tipo').gte('data_local',mesIni).lte('data_local',hoje).limit(5000);
   // Respeita a data de corte do último acerto de cada funcionário (não conta horas já quitadas)
   const{data:acertosDash}=await sb.from('iw_acertos_horas').select('cpf,periodo_fim,data_pagamento').order('data_pagamento',{ascending:false}).limit(200);
@@ -2108,111 +2155,259 @@ async function renderDash(c){
     }
   }
 
-  const saldoCor=saldoMes>=0?'var(--g)':'var(--r)';
-  // Aniversariantes do mês
-  const mesAtualNum=new Date().getMonth()+1;
-  const diaAtual=new Date().getDate();
-  const aniversariantes=funcionarios.filter(f=>{
-    if(!f.aniversario) return false;
-    const d=new Date(f.aniversario+'T12:00:00');
-    return d.getMonth()+1===mesAtualNum;
+  // ===== INÍCIO (layout novo) =====
+  const ehAdmin=perfilUsuario==='admin';
+  const agoraMin=new Date().getHours()*60+new Date().getMinutes();
+  const jh=J(hoje);
+  // Atrasos no mês por pessoa (antigo "ranking")
+  const primEnt={};
+  (rm||[]).forEach(r=>{
+    if(r.tipo!=='ENTRADA') return;
+    const h=r.data_hora_local?.slice(11,16)||'00:00', k=r.cpf+'|'+r.data_local;
+    if(!primEnt[k]||h<primEnt[k].h) primEnt[k]={cpf:r.cpf,ds:r.data_local,h};
   });
-  const anivHtml=aniversariantes.length?`
-  <div style="background:linear-gradient(135deg,rgba(16,185,129,.15),rgba(61,214,140,.1));border:1px solid rgba(16,185,129,.3);border-radius:var(--r12);padding:.85rem 1rem;margin-bottom:.9rem;display:flex;align-items:center;gap:10px">
-    
-    <div>
-      <div style="font-size:13px;font-weight:700;color:var(--acc)">Aniversariantes de ${new Date().toLocaleDateString('pt-BR',{month:'long'})}</div>
-      <div style="font-size:12px;color:var(--t2);margin-top:2px">${aniversariantes.map(f=>{
-        const d=new Date(f.aniversario+'T12:00:00');
-        const hoje=d.getDate()===diaAtual;
-        return`<span style="margin-right:8px">${hoje?'<b style=\'color:var(--acc)\'>•</b> ':''}<b style="color:var(--t1)">${f.nome.split(' ')[0]}</b> (dia ${d.getDate()})${hoje?' — Hoje!':''}</span>`;
-      }).join('')}</div>
-    </div>
-  </div>`:'';
+  const atrasosMes={};
+  Object.values(primEnt).forEach(e=>{const jd=J(e.ds); if(toMin(e.h)<=toMin('10:00')&&toMin(e.h)-toMin(jd.entrada)>jd.tol) atrasosMes[e.cpf]=(atrasosMes[e.cpf]||0)+1;});
 
-  c.innerHTML=`
-  ${anivHtml}
-  <div class="banner ok">● Supabase conectado · ${regsHoje.length} registros hoje</div>
-  <div class="kgrid">
-    <div class="kcard"><div class="klbl">Presentes agora</div><div class="kval" style="color:var(--g)">${presentes}</div><div class="ksub">de ${funcionarios.length}</div></div>
-    <div class="kcard"><div class="klbl">Atrasos hoje</div><div class="kval" style="color:${atrasos>0?'var(--o)':'var(--g)'}">${atrasos}</div><div class="ksub">> ${TOL} min</div></div>
-    <div class="kcard"><div class="klbl">Banco mês</div><div class="kval" style="font-size:16px;color:${saldoCor}">${saldoMes>=0?'+':''}${fromMin(saldoMes)}</div><div class="ksub">equipe toda</div></div>
-    <div class="kcard"><div class="klbl">Faltas semana</div><div class="kval" style="color:${faltas>0?'var(--r)':'var(--g)'}">${faltas}</div><div class="ksub">dias sem registro</div></div>
-  </div>
-  <div class="dash-grid2">
-  <div class="tcard" style="margin-bottom:0">
-    <div class="thead-row"><span class="thead-title">Status de hoje</span><span style="font-size:11px;color:var(--t2)">${hoje}</span></div>
-    <table><thead><tr><th>Funcionário</th><th>Entrada</th><th>Status</th><th>Situação</th></tr></thead>
-    <tbody>${funcionarios.map(f=>{
-      const bats=(mapaHoje[f.cpf]||[]).sort((a,b)=>a.hora.localeCompare(b.hora));
-      const ent=bats.find(b=>b.tipo==='ENTRADA'&&toMin(b.hora)<=toMin('10:00'));
-      const ult=bats[bats.length-1];
-      const dentro=ult?.tipo==='ENTRADA';
-      const hora=ent?.hora||'—';
-      const at=ent?Math.max(0,toMin(ent.hora)-toMin(J(hoje).entrada)):0;
-      let motivoAusencia=null;
-      if(bats.length===0){
-        if(diasFeriasCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(127,119,221,.15);color:#a99df5">Férias</span>';
-        else if(diasFolgaCompCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">Folga compensatória</span>';
-        else if(diasAfastamentoCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">'+nomeAfast(f.cpf,hoje)+'</span>';
-        else if(isFeriado(hoje)) motivoAusencia='<span class="chip" style="background:rgba(245,158,11,.15);color:var(--o)">Feriado</span>';
-      }
-      const stChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):at<=J(hoje).tol?'<span class="chip g">Pontual</span>':`<span class="chip o">+${at}min</span>`;
-      const sitChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):dentro?'<span class="chip g">No trabalho</span>':'<span class="chip a">Saiu</span>';
-      return`<tr><td style="font-weight:700">${f.nome.split(' ')[0]}</td><td style="font-family:var(--mono)">${hora}</td><td>${stChip}</td><td>${sitChip}</td></tr>`;
-    }).join('')}</tbody></table>
-  </div>
-  <div class="tcard" style="margin-bottom:0">
-    <div class="thead-row"><span class="thead-title">Ranking pontualidade — mês atual</span></div>
-    <div id="ranking" style="padding:.5rem .75rem"><span style="color:var(--t3);font-size:12px">Calculando...</span></div>
-  </div>
-  </div><!-- /grid status+ranking -->
-  <div class="tcard" id="news-card">
-    <div class="thead-row">
-      <span class="thead-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:inline-block;vertical-align:-2px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Informações trabalhistas</span>
-      <button class="btn-sm accent" onclick="carregarNoticias(true)">Atualizar</button>
+  // Situação de cada pessoa agora
+  let chegaram=0, esperados=0;
+  const nomesAtraso=[];
+  const pessoas=funcionarios.map(f=>{
+    const bats=(mapaHoje[f.cpf]||[]).sort((a,b)=>a.hora.localeCompare(b.hora));
+    const ent=bats.find(b=>b.tipo==='ENTRADA'&&toMin(b.hora)<=toMin('10:00'))||bats.find(b=>b.tipo==='ENTRADA');
+    const ult=bats[bats.length-1];
+    const k=f.cpf+'_'+hoje;
+    let cor='var(--t3)', txt='', justificado=false;
+    if(bats.length){
+      const at=ent?toMin(ent.hora)-toMin(jh.entrada):0;
+      const atrasou=ent&&toMin(ent.hora)<=toMin('10:00')&&at>jh.tol;
+      if(atrasou) nomesAtraso.push(f.nome.split(' ')[0]);
+      if(ult.tipo==='ENTRADA'){ cor='var(--g)'; txt=`No trabalho desde <span class="mono">${ent?ent.hora:ult.hora}</span>`; }
+      else { cor='var(--t3)'; txt=`Saiu às <span class="mono">${ult.hora}</span>`; }
+      if(atrasou) txt+=` · <span style="color:var(--o)">+${at} min</span>`;
+    } else if(diasFeriasCpf.has(k)){ cor='var(--pu)'; txt='De férias'; justificado=true; }
+    else if(diasFolgaCompCpf.has(k)){ cor='var(--bl)'; txt='Folga compensatória'; justificado=true; }
+    else if(diasAfastamentoCpf.has(k)){ cor='var(--bl)'; txt=_escHtml(nomeAfast(f.cpf,hoje)); justificado=true; }
+    else if(isFeriado(hoje)){ txt='Feriado'; justificado=true; }
+    else if(!isDiaUtil(hoje)){ txt='Folga'; justificado=true; }
+    else if(agoraMin<=toMin(jh.entrada)+jh.tol){ txt='Ainda não chegou'; }
+    else { cor='var(--r)'; txt='Sem registro hoje'; }
+    if(!justificado&&isDiaUtil(hoje)) esperados++;
+    if(bats.length) chegaram++;
+    const am=atrasosMes[f.cpf]||0;
+    return `<div class="ini-pessoa">
+      <div class="ini-av">${_escHtml(f.nome[0]||'?')}<span style="background:${cor}"></span></div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">${_escHtml(f.nome.split(' ')[0])}</div><div style="font-size:12px;color:var(--t2)">${txt}</div></div>
+      <div style="font-size:12px;color:${am?'var(--o)':'var(--g)'};white-space:nowrap">${am?am+(am>1?' atrasos':' atraso'):'nenhum'}</div>
+    </div>`;
+  }).join('');
+
+  // Saudação
+  const hr=new Date().getHours();
+  const saud=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+  if(usuarioNomeDash===null){
+    try{const u=(await sb.auth.getSession()).data.session?.user;usuarioNomeDash=String(u?.user_metadata?.user_nome||u?.user_metadata?.nome||'').trim().split(' ')[0];}catch(e){usuarioNomeDash='';}
+  }
+  const dataLonga=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}).replace('-feira','');
+  let resumoDia, resumoOk=false;
+  if(!isDiaUtil(hoje)) resumoDia=isFeriado(hoje)?'hoje é feriado':'hoje não é dia útil';
+  else if(!chegaram) resumoDia='ninguém bateu ponto ainda';
+  else if(chegaram>=esperados&&!atrasos){ resumoOk=true; resumoDia=esperados===1?'o funcionário chegou no horário':`os ${esperados} funcionários chegaram no horário`; }
+  else resumoDia=`${chegaram} de ${esperados} já ${chegaram>1?'chegaram':'chegou'}`+(atrasos?` · ${atrasos} com atraso`:'');
+
+  // Indicadores
+  const kpi=(l,v,sub,cor,extra)=>`<div class="ini-kpi"><div class="ini-kpi-l">${l}</div><div style="display:flex;align-items:baseline;gap:8px"><span class="ini-kpi-v" style="color:${cor||'var(--t1)'}">${v}</span>${extra||''}</div><div class="ini-kpi-s">${sub}</div></div>`;
+  const kpis=kpi('Presentes agora',presentes,presentes===funcionarios.length&&presentes?'equipe completa':'no momento','var(--t1)',`<span style="font-size:14px;color:var(--t2)">de ${funcionarios.length}</span>`)
+    +kpi('Atrasos hoje',atrasos,atrasos?_escHtml(nomesAtraso.join(', ')):`tolerância de ${jh.tol} min`,atrasos?'var(--o)':'var(--t1)')
+    +kpi('Banco de horas do mês',(saldoMes>=0?'+':'−')+_hm(Math.abs(saldoMes)),saldoMes>=0?'equipe toda, a favor dos funcionários':'equipe toda, horas a compensar',saldoMes>=0?'var(--t1)':'var(--r)')
+    +kpi('Faltas na semana',faltas,faltas?'dias sem registro nem justificativa':'nenhum dia sem registro',faltas?'var(--r)':'var(--t1)');
+
+  c.innerHTML=`<div class="ini">
+    <div class="ini-head">
+      <div><div class="ini-ola">${saud}${usuarioNomeDash?', '+_escHtml(usuarioNomeDash):''}</div>
+      <div class="ini-sub">${dataLonga.charAt(0).toUpperCase()+dataLonga.slice(1)} · <span style="color:${resumoOk?'var(--acc)':'var(--t1)'};font-weight:500">${resumoDia}</span></div></div>
+      <button class="btn-sm" onclick="goTab('batidas')">Ver batidas de hoje</button>
     </div>
-    <div style="padding:1rem" id="news-body"><span style="color:var(--t3);font-size:12px">Carregando...</span></div>
+    <div class="ini-kpis">${kpis}</div>
+    <div class="ini-cols">
+      <div class="ini-card"><div class="ini-card-h"><div class="ini-card-t">Precisa da sua atenção</div><div class="ini-card-x" id="ini-aten-n"></div></div><div id="ini-atencao"><div class="loading" style="padding:1rem">Verificando...</div></div></div>
+      <div class="ini-card"><div class="ini-card-h"><div class="ini-card-t">Equipe agora</div><div class="ini-card-x">atrasos no mês</div></div>${pessoas||'<div style="padding:1rem 0;color:var(--t2);font-size:13px">Nenhum funcionário</div>'}</div>
+    </div>
+    ${ehAdmin?`<div class="ini-news-h"><div class="ini-card-t">Informações trabalhistas</div><div class="ini-card-x" id="news-status">—</div></div><div id="news-body"><div class="loading">Carregando...</div></div>`:''}
   </div>`;
 
-  // Ranking separado para não travar
-  renderRanking(rm||[]);
-  // Feed de notícias — só para admin
-  if(perfilUsuario==='admin') carregarNoticias();
+  montarAtencao({hoje,ehAdmin,atrasos,nomesAtraso,faltas});
+  if(ehAdmin) carregarNoticias();
 }
 
-// ===== FEED DE NOTICIAS =====
-// Conteúdo curado e atualizado — clique para saber mais
-var NOTICIAS_FIXAS=[
-  {titulo:'NR-01 — Riscos psicossociais ficam obrigatórios em maio',resumo:'A partir de 26/05/2026 (Portaria MTE nº 765/2025), empresas de todos os portes devem identificar e gerenciar riscos psicossociais (estresse, assédio, sobrecarga) dentro do PGR. Fiscalização com multas começa nessa data.',fonte:'Saúde',url:'https://www.google.com/search?q=NR-01+riscos+psicossociais+2026+PGR',urgente:true},
-  {titulo:'Isenção de IR até R$ 5.000 já vale na folha',resumo:'A Lei nº 15.270/2025 isenta totalmente do IRRF quem ganha até R$ 5.000/mês, com desconto parcial até R$ 7.350, em vigor desde janeiro de 2026. Cerca de 16 milhões de trabalhadores são beneficiados — revise o cálculo da folha.',fonte:'Legislação',url:'https://www.gov.br/fazenda/pt-br/assuntos/noticias/2026/janeiro/receita-divulga-nova-tabela-do-irpf-com-as-mudancas-apos-isencao-para-quem-ganha-ate-r-5-mil',urgente:true},
-  {titulo:'eSocial — Eventos de SST obrigatórios para todos',resumo:'Empresas de todos os portes devem enviar eventos de Saúde e Segurança do Trabalho pelo eSocial: ASO (Atestado de Saúde Ocupacional), CAT (Comunicação de Acidente de Trabalho) e monitoramento de saúde dos colaboradores.',fonte:'eSocial',url:'https://www.google.com/search?q=eSocial+eventos+SST+obrigatorios+empresas',urgente:false},
-  {titulo:'Fim da escala 6x1 segue em discussão no Congresso',resumo:'A PEC que propõe reduzir a jornada semanal e acabar com a escala 6x1 continua tramitando. Vale acompanhar os próximos passos, já que pode mudar o planejamento de turnos das empresas nos próximos anos.',fonte:'Legislação',url:'https://www.google.com/search?q=PEC+fim+escala+6x1+jornada+trabalho+2026',urgente:false},
-  {titulo:'FGTS Digital — recolhimento até o dia 20',resumo:'O FGTS Digital substituiu a antiga GFIP. O prazo de recolhimento mensal segue até o dia 20 do mês seguinte. Mantenha o cadastro atualizado para evitar multas e encargos por atraso.',fonte:'eSocial',url:'https://www.google.com/search?q=FGTS+Digital+prazo+recolhimento+empresas',urgente:false},
-  {titulo:'13º salário — parcelas e prazos',resumo:'A primeira parcela do 13º pode ser paga entre fevereiro e novembro; a segunda, até 20 de dezembro. É possível antecipar o pagamento nas férias do colaborador. O cálculo deve considerar o salário integral do mês.',fonte:'RH',url:'https://www.google.com/search?q=decimo+terceiro+salario+parcelas+prazos+2026',urgente:false}
-];
-let newsCache=null, newsCacheTime=0;
-async function carregarNoticias(forcar){
-  var el=document.getElementById("news-body");
-  if(!el) return;
-  if(!forcar && newsCache){el.innerHTML=newsCache;return;}
-  var catColors2={'Legislação':'var(--bl)','Saúde':'var(--g)','eSocial':'var(--o)','RH':'var(--pu)'};
-  var cards=NOTICIAS_FIXAS.map(function(item){
-    var cor=catColors2[item.fonte]||'var(--bl)';
-    return '<a href="'+item.url+'" target="_blank" rel="noopener" class="news-link">'
-      +'<div class="news-card" style="border-color:'+cor+'40;background:'+cor+'0a">'
-      +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.65rem">'
-      +'<span style="font-size:11px;font-weight:800;color:'+cor+';text-transform:uppercase;letter-spacing:.06em">'+item.fonte+'</span>'
-      +(item.urgente?'<span class="chip r" style="font-size:10px">Importante</span>':'')
-      +'</div>'
-      +'<div class="news-title">'+item.titulo+'</div>'
-      +'<div class="news-resumo">'+item.resumo+'</div>'
-      +'<div class="news-cta" style="color:'+cor+'">Saiba mais <span>↗</span></div>'
-      +'</div></a>';
-  }).join('');
-  newsCache='<div class="news-grid">'+cards+'</div>';
-  el.innerHTML=newsCache;
+// ===== "Precisa da sua atenção": junta o que pede ação, de várias telas =====
+const _ICO={
+  sol:'<path d="M12 3v2M12 19v2M5 5l1.4 1.4M17.6 17.6L19 19M3 12h2M19 12h2M5 19l1.4-1.4M17.6 6.4L19 5"/><circle cx="12" cy="12" r="4"/>',
+  mega:'<path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1z"/><path d="M16 9a3 3 0 010 6"/>',
+  relogio:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+  alerta:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/>',
+  bolo:'<path d="M4 21h16v-8H4zM4 16c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5M12 9v4M12 5v1"/>',
+  check:'<path d="M5 12l5 5 9-10"/>'
+};
+const _NIVEL={r:['var(--rd)','var(--r)'],o:['var(--od)','var(--o)'],g:['var(--ad)','var(--acc)'],n:['var(--s2)','var(--t2)']};
+// Dia útil igual ou anterior (prazos que caem em fim de semana/feriado são antecipados)
+function _diaUtilAte(ds){for(let i=0;i<10&&!isDiaUtil(ds);i++) ds=_fAdd(ds,-1);return ds;}
+const _MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function _prazosLegais(hoje){
+  const lista=[];
+  const y=Number(hoje.slice(0,4)), m=Number(hoje.slice(5,7));
+  for(let k=0;k<2;k++){
+    const mm=((m-1+k)%12)+1, yy=y+Math.floor((m-1+k)/12);
+    const ant=_MESES[(mm+10)%12];
+    const ymd=d=>`${yy}-${String(mm).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    lista.push({orig:ymd(15),nome:`fechar a folha de ${ant} no eSocial`});
+    lista.push({orig:ymd(20),nome:`FGTS Digital de ${ant}`});
+    if(mm===11) lista.push({orig:ymd(30),nome:'1ª parcela do 13º'});
+    if(mm===12) lista.push({orig:ymd(20),nome:'2ª parcela do 13º'});
+  }
+  lista.forEach(p=>{p.data=_diaUtilAte(p.orig);});
+  return lista.filter(p=>p.data>=hoje&&_fDias(hoje,p.data)<=20);
 }
+async function montarAtencao(ctx){
+  const box=document.getElementById('ini-atencao'); if(!box) return;
+  const {hoje,ehAdmin}=ctx;
+  const itens=[]; // {nivel, ico, titulo, sub, acao, ordem}
+  const P={r:0,o:1,g:2,n:3};
+  if(ctx.faltas) itens.push({nivel:'r',ico:'alerta',titulo:`${ctx.faltas} ${ctx.faltas>1?'faltas':'falta'} sem justificativa nesta semana`,sub:'Confira as batidas e lance atestado ou folga se for o caso',acao:['Batidas',"goTab('batidas')"]});
+  if(ctx.atrasos) itens.push({nivel:'o',ico:'relogio',titulo:`${ctx.atrasos} ${ctx.atrasos>1?'atrasos':'atraso'} hoje`,sub:_escHtml(ctx.nomesAtraso.join(', ')),acao:['Atrasos',"goTab('atrasos')"]});
+  if(ehAdmin){
+    // Férias perto do prazo ou vencidas
+    try{
+      const{data:fer}=await sb.from('iw_ferias').select('*').limit(1000);
+      const porCpf={}; (fer||[]).forEach(r=>{(porCpf[r.cpf]=porCpf[r.cpf]||[]).push(r);});
+      funcionarios.filter(f=>f.ativo!==false).forEach(f=>{
+        const m=_fModelo(f,porCpf[f.cpf]||[]); const g=m.aberto; if(!g) return;
+        const n1=f.nome.split(' ')[0];
+        if(m.sit==='vencida') itens.push({nivel:'r',ico:'sol',titulo:`${_escHtml(n1)} tem ${g.restantes} dias de férias vencidos`,sub:`O prazo era ${_fBR(g.prazo)} · esses dias são pagos em dobro`,acao:['Férias',"goTab('ferias')"]});
+        else if(m.sit==='atencao') itens.push({nivel:'o',ico:'sol',titulo:g.comecarAte>=hoje?`${_escHtml(n1)} precisa começar ${g.restantes} dias de férias até ${_fBRc(g.comecarAte)}`:`${_escHtml(n1)} já não consegue tirar ${g.restantes} dias de férias sem dobro`,sub:g.comecarAte>=hoje?'Depois disso, os dias passam a ser pagos em dobro':`O prazo é ${_fBR(g.prazo)} · lance o quanto antes`,acao:['Férias',"goTab('ferias')"]});
+      });
+    }catch(e){}
+    // Avisos: recentes e confirmações pendentes
+    let avisosRecentes=0;
+    try{
+      const{data:av,error}=await sb.from('iw_avisos').select('id,titulo,publicado_em,arquivado').eq('empresa_id',empresaAtual).eq('arquivado',false);
+      if(!error&&av){
+        avisosRecentes=av.filter(a=>_fDias(String(a.publicado_em).slice(0,10),hoje)<=30).length;
+        const ids=av.map(a=>a.id);
+        if(ids.length){
+          const{data:ci}=await sb.from('iw_avisos_ciencia').select('aviso_id,funcionario_id').in('aviso_id',ids);
+          av.forEach(a=>{
+            const dest=destinatariosAviso(a), conf=new Set((ci||[]).filter(x=>x.aviso_id===a.id).map(x=>String(x.funcionario_id)));
+            const falta=dest.filter(f=>!conf.has(String(f.id))).length;
+            if(falta&&_fDias(String(a.publicado_em).slice(0,10),hoje)>=2) itens.push({nivel:'o',ico:'mega',titulo:`Aviso “${_escHtml(a.titulo)}”: faltam ${falta} ${falta>1?'confirmações':'confirmação'}`,sub:`${dest.length-falta} de ${dest.length} já deram ciência no portal`,acao:['Avisos',"goTab('avisos')"]});
+          });
+        }
+      } else avisosRecentes=-1;
+    }catch(e){avisosRecentes=-1;}
+    // Mudança de jornada chegando
+    const prox=(typeof JORNADAS!=='undefined'?JORNADAS:[]).find(x=>x.vigente_desde>hoje&&_fDias(hoje,x.vigente_desde)<=45);
+    if(prox){
+      const jj=J(prox.vigente_desde), sem=jj.min[1]*4+jj.min[5];
+      const horario=jj.saida===jj.saidaSex?`Seg a sex, ${jj.entrada} às ${jj.saida} · ${_hm(jj.min[1])} por dia, ${_hm(sem)} por semana`:`Seg a qui até ${jj.saida}, sex até ${jj.saidaSex} · ${_hm(sem)} por semana`;
+      if(avisosRecentes===0) itens.push({nivel:'g',ico:'mega',titulo:'Publique um aviso sobre a nova jornada',sub:`Vale a partir de ${_fBRc(prox.vigente_desde)} · os funcionários confirmam pelo portal`,acao:['Avisos',"goTab('avisos')"]});
+      itens.push({nivel:'n',ico:'relogio',titulo:`Nova jornada começa em ${_fBRc(prox.vigente_desde)}`,sub:horario,acao:['Ver jornada','abrirConfigEmpresa()']});
+    }
+    // Prazos legais do mês (agrupa os que caem no mesmo dia)
+    const porData={}; _prazosLegais(hoje).forEach(p=>{(porData[p.data]=porData[p.data]||[]).push(p);});
+    Object.keys(porData).sort().forEach(d=>{
+      const ps=porData[d], n=_fDias(hoje,d);
+      const nomes=ps.map(p=>p.nome); const tit=nomes.length>1?nomes.slice(0,-1).join(', ')+' e '+nomes[nomes.length-1]:nomes[0];
+      const dow=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+      const quando=n===0?'vence hoje':n===1?'vence amanhã':`até ${dow[new Date(d+'T12:00:00').getDay()]}, ${_fBRc(d)}`;
+      const ajust=ps.find(p=>p.orig!==p.data);
+      const sub=ajust?`O dia ${Number(ajust.orig.slice(8))} cai ${isFeriado(ajust.orig)?'num feriado':'num '+(new Date(ajust.orig+'T12:00:00').getDay()===0?'domingo':'sábado')} · antecipe`:(n<=3?'Prazo bem perto':'Prazo legal do mês');
+      itens.push({nivel:n<=3?'r':'n',ico:'cal',titulo:tit.charAt(0).toUpperCase()+tit.slice(1)+' '+quando,sub,data:d});
+    });
+    // Aniversários nos próximos 7 dias
+    funcionarios.forEach(f=>{
+      const a=_fISO(f.aniversario); if(!a) return;
+      let prox2=hoje.slice(0,4)+a.slice(4); if(prox2<hoje) prox2=(Number(hoje.slice(0,4))+1)+a.slice(4);
+      const n=_fDias(hoje,prox2); if(n>7) return;
+      itens.push({nivel:'g',ico:'bolo',titulo:`Aniversário ${/a$/i.test(f.nome.split(' ')[0])?'da':'do'} ${_escHtml(f.nome.split(' ')[0])} ${n===0?'hoje':n===1?'amanhã':'em '+_fBRc(prox2)}`,sub:'O portal mostra uma mensagem de parabéns no dia'});
+    });
+  }
+  itens.sort((a,b)=>P[a.nivel]-P[b.nivel]||String(a.data||'').localeCompare(String(b.data||'')));
+  const nEl=document.getElementById('ini-aten-n'); if(nEl) nEl.textContent=itens.length?itens.length+(itens.length>1?' itens':' item'):'';
+  if(!itens.length){
+    box.innerHTML=`<div class="ini-item"><div class="ini-ico" style="background:var(--ad);color:var(--acc)"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${_ICO.check}</svg></div><div style="flex:1"><div style="font-size:14px;font-weight:500">Tudo em dia por aqui</div><div style="font-size:12px;color:var(--t2)">Nada pedindo ação agora</div></div></div>`;
+    return;
+  }
+  box.innerHTML=itens.slice(0,7).map(it=>{
+    const [bg,cor]=_NIVEL[it.nivel];
+    return `<div class="ini-item${it.acao?' clic':''}"${it.acao?` onclick="${it.acao[1]}"`:''}>
+      <div class="ini-ico" style="background:${bg};color:${cor}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${_ICO[it.ico]}</svg></div>
+      <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:500">${it.titulo}</div><div style="font-size:12px;color:var(--t2);margin-top:2px">${it.sub||''}</div></div>
+      ${it.acao?`<div class="ini-acao">${it.acao[0]} →</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ===== INFORMAÇÕES TRABALHISTAS (atualizadas pelo banco, 1x por dia, a partir do gov.br) =====
+const NOTICIAS_FONTES=[
+  {nome:'Portal eSocial',url:'https://www.gov.br/esocial/pt-br/noticias',cat:'eSocial'},
+  {nome:'Ministério do Trabalho',url:'https://www.gov.br/trabalho-e-emprego/pt-br/noticias-e-conteudo',cat:'Legislação'},
+  {nome:'Trabalho e Previdência',url:'https://www.gov.br/pt-br/noticias/trabalho-e-previdencia',cat:'RH'}
+];
+const _NEWS_COR={'eSocial':'var(--o)','Legislação':'var(--bl)','Segurança do trabalho':'var(--g)','RH':'var(--pu)'};
+function _newsQuando(ts){
+  const d=new Date(ts), h=new Date();
+  const hora=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  if(d.toDateString()===h.toDateString()) return 'hoje às '+hora;
+  const ont=new Date(h); ont.setDate(h.getDate()-1);
+  if(d.toDateString()===ont.toDateString()) return 'ontem às '+hora;
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+hora;
+}
+async function carregarNoticias(){
+  const el=document.getElementById('news-body'), st=document.getElementById('news-status');
+  if(!el) return;
+  const limite=new Date(Date.now()-90*864e5).toISOString();
+  const [{data:ns,error},{data:stat}]=await Promise.all([
+    sb.from('iw_noticias').select('fonte,titulo,resumo,url,publicado_em,categoria,importante').eq('oculta',false).gte('publicado_em',limite).order('publicado_em',{ascending:false}).limit(6),
+    sb.from('iw_noticias_status').select('ultima_execucao').eq('id',1).maybeSingle()
+  ]);
+  const btnAtualizar='<span class="ini-link" onclick="atualizarNoticiasAgora(this)">Atualizar</span>';
+  if(error){
+    // Tabela ainda não existe (SQL 12 não rodou): mostra os links oficiais
+    if(st) st.innerHTML='fontes oficiais do gov.br';
+    el.innerHTML='<div class="ini-news">'+NOTICIAS_FONTES.map(f=>`<a class="ini-news-card" href="${f.url}" target="_blank" rel="noopener">
+      <div class="ini-news-cat" style="color:${_NEWS_COR[f.cat]}">${f.cat.toUpperCase()}</div>
+      <div class="ini-news-tit">Notícias do ${_escHtml(f.nome)}</div>
+      <div class="ini-news-res">As notícias automáticas aparecem aqui assim que a atualização diária for ativada.</div>
+      <div class="ini-news-pe"><span class="ini-link">Abrir no gov.br ↗</span><span>${_escHtml(f.nome)}</span></div></a>`).join('')+'</div>';
+    return;
+  }
+  if(st) st.innerHTML=(stat?.ultima_execucao?'Atualizado '+_newsQuando(stat.ultima_execucao)+' · ':'')+'gov.br · '+btnAtualizar;
+  if(!ns||!ns.length){
+    el.innerHTML=`<div class="ini-card" style="text-align:center;color:var(--t2);font-size:13px;padding:1.5rem">Nenhuma notícia para empregadores nos últimos 90 dias. A busca roda todo dia às 06:00.</div>`;
+    return;
+  }
+  el.innerHTML='<div class="ini-news">'+ns.map(n=>{
+    const cor=_NEWS_COR[n.categoria]||'var(--bl)';
+    const dt=new Date(n.publicado_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const url=/^https?:\/\//.test(n.url)?n.url:'#';
+    return `<a class="ini-news-card" href="${_escHtml(url)}" target="_blank" rel="noopener">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="ini-news-cat" style="color:${cor}">${_escHtml(n.categoria).toUpperCase()}</span>${n.importante?'<span class="chip r">Importante</span>':''}</div>
+      <div class="ini-news-tit">${_escHtml(n.titulo)}</div>
+      ${n.resumo?`<div class="ini-news-res">${_escHtml(n.resumo)}</div>`:''}
+      <div class="ini-news-pe"><span class="ini-link">Saiba mais ↗</span><span>${_escHtml(n.fonte)} · ${dt}</span></div>
+    </a>`;
+  }).join('')+'</div>';
+}
+async function atualizarNoticiasAgora(btn){
+  if(btn){btn.textContent='Buscando...';btn.style.pointerEvents='none';}
+  const{data,error}=await sb.rpc('atualizar_noticias',{p_forcar:false});
+  if(error){toast('Não foi possível atualizar agora.','err');}
+  else if(data?.pulou){toast('As notícias já foram atualizadas há menos de 1 hora.','info');}
+  else toast((data?.novas||0)?`${data.novas} ${data.novas>1?'notícias novas':'notícia nova'}.`:'Nenhuma notícia nova.','ok');
+  carregarNoticias();
+}
+
 
 function calcSaldoRegs(regs, corteMap){
   corteMap=corteMap||{};
