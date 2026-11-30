@@ -90,6 +90,44 @@
   .felic-texto{font-size:14px;color:var(--t2);line-height:1.6;margin-bottom:1.75rem}
   .felic-btn{width:100%;background:var(--acc);color:#fff;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
   .felic-btn:active{transform:scale(.97)}
+  .abas{display:flex;margin:0 1.25rem;border-bottom:1px solid var(--b1)}
+  .aba{padding:10px 4px;margin-right:22px;font-size:14px;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .aba.on{color:var(--t1);font-weight:600;border-bottom-color:var(--acc)}
+  .ponto-vermelho{width:8px;height:8px;border-radius:999px;background:var(--r);display:inline-block}
+  .banco{background:#141a17;border:1px solid #1f3a2f;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+  .banco-lbl{font-size:13px;color:var(--t2)}
+  .banco-val{font-family:var(--mono);font-size:40px;font-weight:700;line-height:1.1;margin-top:4px}
+  .banco-sub{font-size:13px;color:#b9c4c0;margin-top:4px}
+  .banco-det{border-top:1px solid #1f3a2f;padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+  .banco-det div{display:flex;justify-content:space-between}
+  .banco-det span:first-child{color:var(--t2)}
+  .banco-det span:last-child{font-family:var(--mono)}
+  .banco-nota{font-size:12px;color:var(--t3);line-height:1.45}
+  .hist-head{display:flex;align-items:center;justify-content:space-between;margin:28px 0 12px;gap:10px}
+  .hist-tit{font-size:15px;font-weight:600}
+  .hist-sel{height:34px;padding:0 10px;border-radius:8px;background:var(--s2);border:1px solid var(--b1);color:var(--t1);font-family:inherit;font-size:13px;max-width:60%}
+  .hist-resumo{font-size:12px;color:var(--t2);margin-bottom:12px;line-height:1.6}
+  .hist-resumo .lk{color:var(--acc);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+  .lista{border-top:1px solid var(--b1)}
+  .linha{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--b1)}
+  .linha-dt{font-size:14px;font-weight:500}
+  .linha-sub{font-family:var(--mono);font-size:12px;color:var(--t2);margin-top:3px}
+  .linha-sub.txt{font-family:inherit}
+  .linha-val{font-family:var(--mono);font-size:13px;color:#b9c4c0;white-space:nowrap}
+  .av-card{background:var(--s2);border:1px solid #3a3320;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+  .av-tag{font-size:11px;font-weight:600;color:#f0b54a;background:rgba(240,181,74,.12);padding:3px 8px;border-radius:6px}
+  .av-tit{font-size:17px;font-weight:600;line-height:1.3}
+  .av-txt{font-size:14px;color:#c7ccd0;line-height:1.55;white-space:pre-wrap;word-wrap:break-word}
+  .av-ok{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--g)}
+  .av-nota{font-size:11px;color:var(--t3);text-align:center;line-height:1.4}
+  .av-item{padding:14px 2px;border-bottom:1px solid var(--b1);cursor:pointer}
+  .av-item-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .av-item .av-txt{margin-top:10px;display:none}
+  .av-item.aberto .av-txt{display:block}
+  .av-item.aberto .chev{transform:rotate(90deg)}
+  .chev{transition:transform .15s;flex:none}
+  .btn-sec{width:100%;background:transparent;color:var(--t2);border:1px solid var(--b1);border-radius:10px;padding:12px;font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px}
+  .av-pop{max-height:88vh;overflow:auto;text-align:left;padding:1.5rem 1.25rem 1.25rem}
   .per-btn.on{background:rgba(16,185,129,.15);border-color:var(--acc);color:var(--acc)}
 </style>
 </head>
@@ -116,7 +154,7 @@
     <div class="brand-logo">Criar sua senha</div>
     <div class="brand-sub">No primeiro acesso, escolha uma senha só sua</div>
   </div>
-  <label>Nova senha (mín. 4 caracteres)</label>
+  <label>Nova senha (mín. 6 caracteres)</label>
   <input type="password" id="t-nova" placeholder="Escolha uma senha">
   <label>Repita a nova senha</label>
   <input type="password" id="t-nova2" placeholder="Digite de novo" onkeydown="if(event.key==='Enter')trocarSenha()">
@@ -131,16 +169,21 @@
       <div class="avatar" id="p-inicial">?</div>
       <div>
         <div class="uname" id="p-nome">—</div>
-        <div class="usub" id="p-periodo">—</div>
+        <div class="usub">Portal do colaborador</div>
       </div>
     </div>
     <button class="logout" onclick="sair()">Sair</button>
   </div>
-  <div class="wrap">
-    <div class="per-sel">
-      <div class="per-btn on" data-per="mes" onclick="mudarPeriodo('mes')">Este mês</div>
-      <div class="per-btn" data-per="mes-ant" onclick="mudarPeriodo('mes-ant')">Mês passado</div>
-      <div class="per-btn" data-per="custom" onclick="mudarPeriodo('custom')">Escolher datas</div>
+  <div class="abas">
+    <div class="aba on" data-aba="ponto" onclick="mudarAba('ponto')">Meu ponto</div>
+    <div class="aba" data-aba="avisos" onclick="mudarAba('avisos')">Avisos <span class="ponto-vermelho hidden" id="avisos-dot"></span></div>
+  </div>
+  <div class="wrap" id="aba-ponto">
+    <div id="p-exp"></div>
+    <div id="p-saldo"><div class="loading">Calculando seu banco de horas...</div></div>
+    <div class="hist-head">
+      <div class="hist-tit">Histórico</div>
+      <select id="hist-sel" class="hist-sel" onchange="mudarPeriodo(this.value)"></select>
     </div>
     <div id="per-custom" class="hidden" style="display:flex;gap:8px;align-items:center;margin-bottom:1rem">
       <input type="date" id="per-de" onchange="aplicarPeriodoCustom()" style="margin-bottom:0;flex:1;padding:9px;font-size:13px">
@@ -148,6 +191,9 @@
       <input type="date" id="per-ate" onchange="aplicarPeriodoCustom()" style="margin-bottom:0;flex:1;padding:9px;font-size:13px">
     </div>
     <div id="p-conteudo"><div class="loading">Carregando seus dados...</div></div>
+  </div>
+  <div class="wrap hidden" id="aba-avisos">
+    <div id="p-avisos"><div class="loading">Carregando avisos...</div></div>
   </div>
 </div>
 
@@ -157,7 +203,7 @@ const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const sb=supabase.createClient(SB_URL,SB_KEY);
 
 let colab=null; // {cpf, nome, funcionario_id}
-let periodoAtual='mes';
+let periodoAtual=null; // 'AAAA-MM' | 'ano' | 'custom'
 let filtroDias=null; // null | 'falta' | 'atraso' — filtra a lista de dias
 
 // Sets de dias especiais (preenchidos do servidor)
@@ -189,8 +235,19 @@ function fromMin(min){const neg=min<0,abs=Math.abs(min);const h=Math.floor(abs/6
 function fmtData(ds){const d=new Date(ds+'T12:00:00');return ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+' '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}
 function isFeriado(ds){return feriados.has(ds);}
 function isDiaUtil(ds){const dw=new Date(ds+'T12:00:00').getDay();return dw>=1&&dw<=5&&!isFeriado(ds);}
-function jornadaMin(ds){return JORNADA[new Date(ds+'T12:00:00').getDay()]||0;}
-function isDiaCompleto(ds){const hoje=new Date().toISOString().split('T')[0];return ds<hoje;}
+// Mudanças de jornada com data de vigência (vêm do servidor, em ordem crescente)
+let JORNADAS=[];
+function _jMin(e,ai,af,s,ss){const alm=toMin(af)-toMin(ai);const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;return {1:sem,2:sem,3:sem,4:sem,5:sex,0:0,6:0};}
+// Jornada válida numa data: {min, entrada, tol}
+function J(ds){
+  let j={min:JORNADA,entrada:ENTRADA_PAD,tol:TOL};
+  for(const x of JORNADAS){
+    if(x.vigente_desde<=ds) j={min:_jMin(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta),entrada:x.entrada,tol:(x.tolerancia_min!=null?x.tolerancia_min:TOL)};
+  }
+  return j;
+}
+function jornadaMin(ds){return J(ds).min[new Date(ds+'T12:00:00').getDay()]||0;}
+function isDiaCompleto(ds){return ds<hojeLocal();}
 function calcTrab(bats){
   const s=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
   let t=0;
@@ -205,7 +262,7 @@ function saldoDoDia(ds, bats, cpf){
   if(cpf&&(diasFeriasCpf.has(cpf+'_'+ds)||diasAfastamentoCpf.has(cpf+'_'+ds))){return {classe:'excluido',saldo:0,trab,jornada:0,conta:false};}
   if(isDiaUtil(ds)){
     const j=jornadaMin(ds);
-    const hojeStr=new Date().toISOString().split('T')[0];
+    const hojeStr=hojeLocal();
     if(!bats||!bats.length)return {classe:'util',saldo:0,trab:0,jornada:j,conta:false,semBatida:true};
     if(!isDiaCompleto(ds)){
       if(ds>=hojeStr)return {classe:'util',saldo:0,trab,jornada:j,conta:false,emAndamento:true};
@@ -216,24 +273,6 @@ function saldoDoDia(ds, bats, cpf){
   if(trab>0)return {classe:'folga',saldo:trab,trab,jornada:0,conta:true};
   return {classe:'folga',saldo:0,trab:0,jornada:0,conta:false,semBatida:true};
 }
-function getPeriodo(p){
-  const hoje=new Date(),hs=hoje.toISOString().split('T')[0];
-  if(p==='mes'){const m=hoje.toISOString().slice(0,7);return{ini:m+'-01',fim:hs};}
-  if(p==='mes-ant'){
-    const ma=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);
-    const mf=new Date(hoje.getFullYear(),hoje.getMonth(),0);
-    return{ini:ma.toISOString().split('T')[0],fim:mf.toISOString().split('T')[0]};
-  }
-  if(p==='custom'){
-    const de=document.getElementById('per-de')?.value;
-    const ate=document.getElementById('per-ate')?.value;
-    if(de&&ate) return{ini:de<=ate?de:ate, fim:de<=ate?ate:de};
-    if(de) return{ini:de,fim:hs};
-    const m=hoje.toISOString().slice(0,7);return{ini:m+'-01',fim:hs};
-  }
-  const m=hoje.toISOString().slice(0,7);return{ini:m+'-01',fim:hs};
-}
-
 // ===== Login =====
 async function fazerLogin(){
   const cpf=document.getElementById('l-cpf').value.replace(/\D/g,'');
@@ -247,7 +286,7 @@ async function fazerLogin(){
   const {data,error}=await sb.rpc('login_colaborador',{p_cpf:cpf,p_senha:senha});
   btn.disabled=false;btn.textContent='Entrar';
   if(error||!data?.ok){err.textContent=data?.erro||'Erro ao entrar. Tente de novo.';return;}
-  colab={cpf,nome:data.nome||'Colaborador',funcionario_id:data.funcionario_id,admissao:normalizarData(data.admissao),aniversario:data.aniversario};
+  colab={cpf,token:data.token,nome:data.nome||'Colaborador',admissao:normalizarData(data.admissao),aniversario:data.aniversario};
   if(data.precisa_trocar){
     document.getElementById('tela-login').classList.add('hidden');
     document.getElementById('tela-troca').classList.remove('hidden');
@@ -263,11 +302,11 @@ async function trocarSenha(){
   const err=document.getElementById('t-err');
   const btn=document.getElementById('t-btn');
   err.textContent='';
-  if(nova.length<4){err.textContent='A senha deve ter ao menos 4 caracteres.';return;}
+  if(nova.length<6){err.textContent='A senha deve ter ao menos 6 caracteres.';return;}
   if(nova!==nova2){err.textContent='As senhas não são iguais.';return;}
   btn.disabled=true;btn.textContent='Salvando...';
   const senhaAtual=document.getElementById('l-senha').value;
-  const {data,error}=await sb.rpc('trocar_senha_colaborador',{p_cpf:colab.cpf,p_senha_atual:senhaAtual,p_senha_nova:nova});
+  const {data,error}=await sb.rpc('trocar_senha_colaborador',{p_token:colab.token,p_senha_atual:senhaAtual,p_senha_nova:nova});
   btn.disabled=false;btn.textContent='Salvar e entrar';
   if(error||!data?.ok){err.textContent=data?.erro||'Erro ao trocar senha.';return;}
   document.getElementById('tela-troca').classList.add('hidden');
@@ -281,9 +320,12 @@ async function entrarPortal(){
   document.getElementById('tela-portal').classList.remove('hidden');
   document.getElementById('p-nome').textContent='Olá, '+colab.nome.split(' ')[0];
   document.getElementById('p-inicial').textContent=colab.nome[0].toUpperCase();
+  mudarAba('ponto');
   await carregarConfig();
-  await carregarDados();
-  checarFelicitacoes();
+  await Promise.all([carregarDados(), carregarAvisos()]);
+  if(!colab) return;
+  // Avisos pendentes aparecem primeiro; depois as felicitações
+  if(avisosPendentes().length) abrirProximoAviso(); else checarFelicitacoes();
 }
 
 // ===== FELICITAÇÕES (pop-up ao entrar) =====
@@ -346,7 +388,7 @@ function fecharFelicitacao(){
 
 async function carregarConfig(){
   // Config da empresa (jornada + feriados) e dias especiais — pro cálculo bater
-  const {data:cfg}=await sb.rpc('portal_config_empresa',{p_cpf:colab.cpf});
+  const {data:cfg}=await rpcPortal('portal_config_empresa');
   if(cfg?.ok){
     const e=cfg.empresa||{};
     ENTRADA_PAD=e.jornada_entrada||ENTRADA_PAD;
@@ -357,12 +399,13 @@ async function carregarConfig(){
     const jSemana=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida||'17:30');
     const jSexta=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida_sexta||'16:30');
     JORNADA={1:jSemana,2:jSemana,3:jSemana,4:jSemana,5:jSexta,0:0,6:0};
+    JORNADAS=(cfg.jornadas||[]).slice().sort((a,b)=>String(a.vigente_desde).localeCompare(String(b.vigente_desde)));
     feriados=new Set((cfg.feriados||[]));
     // Garante a admissão (mesmo que o login não tenha trazido)
     if(cfg.admissao){ const a=normalizarData(cfg.admissao); if(a) colab.admissao=a; }
   }
-  const {data:esp}=await sb.rpc('portal_meus_dias_especiais',{p_cpf:colab.cpf});
-  if(esp?.ok){
+  const {data:esp}=await rpcPortal('portal_meus_dias_especiais');
+  if(colab&&esp?.ok){
     diasFeriasCpf=new Set((esp.ferias_dias||[]).map(d=>colab.cpf+'_'+d.data));
     // Afastamentos: folga compensatória desconta a jornada do banco (igual ao app);
     // os demais tipos só deixam o dia fora do cálculo.
@@ -404,208 +447,338 @@ function cardExperiencia(){
   </div>`;
 }
 
-async function carregarDados(){
-  const cont=document.getElementById('p-conteudo');
-  cont.innerHTML='<div class="loading">Carregando seus dados...</div>';
-  const {ini,fim}=getPeriodo(periodoAtual);
-  document.getElementById('p-periodo').textContent=fmtData(ini).split(' ')[1]+' a '+fmtData(fim).split(' ')[1];
+// ===== Utilidades =====
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function hojeLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function maisUmDia(ds){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+1);return d.toISOString().split('T')[0];}
+function dataBR(ds){if(!ds)return '';const[a,m,d]=ds.split('-');return d+'/'+m+'/'+a;}
+function fmtHM(min){const neg=min<0,abs=Math.abs(min);return (neg?'−':'+')+Math.floor(abs/60)+'h'+String(abs%60).padStart(2,'0');}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// O portal só mostra a partir de 01/01 do ano atual, ou da admissão se for depois
+function pisoVisao(){let p=new Date().getFullYear()+'-01-01';if(colab.admissao&&colab.admissao>p)p=colab.admissao;return p;}
 
-  // Batidas do período
-  const {data:bd}=await sb.rpc('portal_minhas_batidas',{p_cpf:colab.cpf,p_ini:ini,p_fim:fim});
-  const batidas=(bd?.ok?bd.batidas:[])||[];
-  // Advertências
-  const {data:ad}=await sb.rpc('portal_minhas_advertencias',{p_cpf:colab.cpf});
-  const advs=(ad?.ok?ad.advertencias:[])||[];
-  // Acertos (pagamentos de horas) — para não somar horas já pagas
-  const {data:ac}=await sb.rpc('portal_meus_acertos',{p_cpf:colab.cpf});
-  const acertos=(ac?.ok?ac.acertos:[])||[];
-  // Corte: o saldo só conta a partir do dia SEGUINTE ao último período pago
-  let corteSaldo=null, ultimoAcertoFim=null;
-  acertos.forEach(a=>{
-    if(a.periodo_fim && (!ultimoAcertoFim || a.periodo_fim>ultimoAcertoFim)){
-      ultimoAcertoFim=a.periodo_fim;
-    }
-  });
-  if(ultimoAcertoFim){
-    const d=new Date(ultimoAcertoFim+'T12:00:00'); d.setDate(d.getDate()+1);
-    corteSaldo=d.toISOString().split('T')[0];
-  }
-
-  // Agrupa batidas por dia
+// ===== Batidas (com cache para não buscar duas vezes) =====
+let cacheBat={ini:null,fim:null,porDia:{}};
+async function batidasPorDia(ini,fim){
+  if(cacheBat.ini&&ini>=cacheBat.ini&&fim<=cacheBat.fim) return cacheBat.porDia;
+  const nIni=cacheBat.ini&&cacheBat.ini<ini?cacheBat.ini:ini;
+  const nFim=cacheBat.fim&&cacheBat.fim>fim?cacheBat.fim:fim;
+  const {data:bd}=await rpcPortal('portal_minhas_batidas',{p_ini:nIni,p_fim:nFim});
+  if(!bd?.ok) return {};
   const porDia={};
-  batidas.forEach(b=>{
+  (bd.batidas||[]).forEach(b=>{
     if(!porDia[b.data_local])porDia[b.data_local]=[];
     porDia[b.data_local].push({hora:b.data_hora_local?.slice(11,16)||'00:00',tipo:b.tipo});
   });
+  Object.values(porDia).forEach(l=>l.sort((a,b)=>a.hora.localeCompare(b.hora)));
+  cacheBat={ini:nIni,fim:nFim,porDia};
+  return porDia;
+}
 
-  // Percorre os dias do período, calcula saldo, faltas, atrasos
-  let saldoTotal=0, diasTrab=0;
-  const diasFalta=[], diasAtraso=[];
-  const linhas=[];
-  const hoje=new Date().toISOString().split('T')[0];
-  // Piso de visualização: o portal só mostra a partir de 01/01 do ano atual.
-  // Se a pessoa foi admitida depois disso, o piso é a admissão (o mais recente entre os dois).
-  const pisoAno=new Date().getFullYear()+'-01-01';
-  let pisoVisao=pisoAno;
-  if(colab.admissao && colab.admissao>pisoVisao) pisoVisao=colab.admissao;
-  for(let d=new Date(ini+'T12:00:00');d<=new Date(fim+'T12:00:00');d.setDate(d.getDate()+1)){
-    const ds=d.toISOString().split('T')[0];
-    // Não mostra nada antes do piso (nem antes do ano atual, nem antes da admissão)
-    if(ds < pisoVisao) continue;
-    const bats=porDia[ds];
-    const r=saldoDoDia(ds,bats,colab.cpf);
-    let etq='', ehFalta=false, ehAtraso=false, minAtraso=0;
-    if(bats&&bats.length){
-      diasTrab++;
-      const ent=bats.filter(b=>b.tipo==='ENTRADA').sort((a,b)=>a.hora.localeCompare(b.hora))[0];
-      if(ent&&toMin(ent.hora)<=toMin('10:00')&&toMin(ent.hora)-toMin(ENTRADA_PAD)>TOL){
-        ehAtraso=true; minAtraso=toMin(ent.hora)-toMin(ENTRADA_PAD);
-        diasAtraso.push(ds);
-      }
-    } else if(diasFeriasCpf.has(colab.cpf+'_'+ds)){
-      etq='<span class="etq ferias">Férias</span>';
-    } else if(diasFolgaCompCpf.has(colab.cpf+'_'+ds)){
-      etq='<span class="etq folga">Folga compensatória</span>';
-    } else if(diasAfastamentoCpf.has(colab.cpf+'_'+ds)){
-      etq='<span class="etq folga">'+(tipoAfastamentoDia[colab.cpf+'_'+ds]||'Afastamento')+'</span>';
-    } else if(isDiaUtil(ds)&&ds<hoje){
-      etq='<span class="etq falta">Falta</span>'; ehFalta=true; diasFalta.push(ds);
-    } else {
-      continue; // fim de semana/feriado sem batida: pula
-    }
-    // Saldo: só conta a partir do dia seguinte ao último acerto (horas pagas não somam)
-    if(r.conta && (!corteSaldo || ds>=corteSaldo)) saldoTotal+=r.saldo;
+// Analisa um dia: o que mostrar e se conta no saldo
+function analisarDia(ds,porDia){
+  const hoje=hojeLocal();
+  const bats=porDia[ds];
+  const r=saldoDoDia(ds,bats,colab.cpf);
+  const k=colab.cpf+'_'+ds;
+  const o={ds,r,bats,tipo:null,ehFalta:false,ehAtraso:false,minAtraso:0};
+  if(bats&&bats.length){
+    o.tipo='trab';
+    const ent=bats.find(b=>b.tipo==='ENTRADA');
+    const jd=J(ds);
+    if(ent&&toMin(ent.hora)<=toMin('10:00')&&toMin(ent.hora)-toMin(jd.entrada)>jd.tol){o.ehAtraso=true;o.minAtraso=toMin(ent.hora)-toMin(jd.entrada);}
+  } else if(diasFeriasCpf.has(k)) o.tipo='ferias';
+  else if(diasFolgaCompCpf.has(k)) o.tipo='folga_comp';
+  else if(diasAfastamentoCpf.has(k)) o.tipo='afast';
+  else if(isDiaUtil(ds)&&ds<hoje){o.tipo='falta';o.ehFalta=true;}
+  return o; // tipo null = fim de semana/feriado sem batida (não aparece)
+}
 
-    // Aplica o filtro (se o usuário clicou em faltas ou atrasos)
-    if(filtroDias==='falta'&&!ehFalta) continue;
-    if(filtroDias==='atraso'&&!ehAtraso) continue;
+// ===== Carrega tudo do "Meu ponto" =====
+let acertosPortal=[], advsPortal=[];
+async function carregarDados(){
+  const [ac,ad]=await Promise.all([rpcPortal('portal_meus_acertos'),rpcPortal('portal_minhas_advertencias')]);
+  acertosPortal=(ac.data?.ok?ac.data.acertos:[])||[];
+  if(!colab) return;
+  advsPortal=(ad.data?.ok?ad.data.advertencias:[])||[];
+  document.getElementById('p-exp').innerHTML=cardExperiencia();
+  montarSeletor();
+  await renderSaldo();
+  await renderHistorico();
+}
 
-    const batStr=bats&&bats.length?bats.sort((a,b)=>a.hora.localeCompare(b.hora)).map(b=>b.hora).join(' · '):etq;
-    const mostraSaldo=r.conta||(r.classe==='folga_comp');
-    const marcaAtraso=ehAtraso?`<span class="etq atraso">atraso +${minAtraso}min</span>`:'';
-    const saldoTxt=mostraSaldo?fromMin(r.saldo):'—';
-    const saldoCor=!mostraSaldo?'var(--t3)':r.saldo>=0?'var(--g)':'var(--r)';
-    linhas.push({ds, html:`<div class="dia-row">
-      <div class="dia-top">
-        <span class="dia-data">${fmtData(ds)}</span>
-        <span class="dia-saldo" style="color:${saldoCor}">${saldoTxt}</span>
-      </div>
-      <div class="dia-bot">
-        <span class="dia-bat">${batStr}</span>
-        ${marcaAtraso}
-      </div>
-    </div>`});
+// ===== Card fixo: "Seu banco de horas" (desde o último acerto) =====
+async function renderSaldo(){
+  const box=document.getElementById('p-saldo');
+  let ultimo=null;
+  acertosPortal.forEach(a=>{const f=normalizarData(a.periodo_fim);if(f&&(!ultimo||f>ultimo.fim))ultimo={fim:f,pag:normalizarData(a.data_pagamento)};});
+  let ini=ultimo?maisUmDia(ultimo.fim):new Date().getFullYear()+'-01-01';
+  const porAdmissao=!!(colab.admissao&&colab.admissao>ini);
+  if(porAdmissao) ini=colab.admissao;
+  const hoje=hojeLocal();
+  const porDia=await batidasPorDia(ini,hoje);
+  if(!colab) return;
+  let extras=0, folgas=0;
+  for(let ds=ini;ds<=hoje;ds=maisUmDia(ds)){
+    const r=saldoDoDia(ds,porDia[ds],colab.cpf);
+    if(!r.conta) continue;
+    if(r.classe==='folga_comp') folgas+=r.saldo; else extras+=r.saldo;
   }
-  const faltas=diasFalta.length, atrasos=diasAtraso.length;
+  const total=extras+folgas;
+  let nota=porAdmissao?`Contando desde a sua admissão, em ${dataBR(ini)}.`:`Contando desde ${dataBR(ini)}.`;
+  if(ultimo&&!porAdmissao) nota+=` As horas até ${dataBR(ultimo.fim)} já foram acertadas${ultimo.pag?' em '+dataBR(ultimo.pag):''}.`;
+  box.innerHTML=`<div class="banco">
+    <div>
+      <div class="banco-lbl">Seu banco de horas</div>
+      <div class="banco-val" style="color:${total>=0?'var(--g)':'var(--r)'}">${fmtHM(total)}</div>
+      <div class="banco-sub">${total>=0?'horas a seu favor':'horas a compensar'}</div>
+    </div>
+    <div class="banco-det">
+      <div><span>Horas extras</span><span>${fmtHM(extras)}</span></div>
+      <div><span>Folgas compensatórias</span><span>${fmtHM(folgas)}</span></div>
+    </div>
+    <div class="banco-nota">${nota}</div>
+  </div>`;
+}
 
-  linhas.reverse(); // mais recente no topo
-
-  // Agrupa por ANO com cabeçalho (evita lista infinita corrida)
-  let listaDiasHtml='';
-  if(linhas.length){
-    let anoAtual=null;
-    linhas.forEach(l=>{
-      const ano=l.ds.split('-')[0];
-      if(ano!==anoAtual){
-        anoAtual=ano;
-        listaDiasHtml+=`<div class="ano-sep">${ano}</div>`;
-      }
-      listaDiasHtml+=l.html;
-    });
-    // Mensagem de fim da lista
-    listaDiasHtml+='<div class="fim-lista">— fim do histórico —</div>';
-  } else {
-    listaDiasHtml='<div class="loading">Nenhum dia neste período.</div>';
+// ===== Histórico (só consulta: contagens e lista de dias, sem saldo total) =====
+function montarSeletor(){
+  const sel=document.getElementById('hist-sel');
+  const hoje=new Date();
+  const piso=pisoVisao().slice(0,7);
+  let html='';
+  for(let d=new Date(hoje.getFullYear(),hoje.getMonth(),1);;d.setMonth(d.getMonth()-1)){
+    const v=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+    if(v<piso) break;
+    html+=`<option value="${v}">${MESES[d.getMonth()]} ${d.getFullYear()}</option>`;
   }
+  html+='<option value="ano">Este ano</option><option value="custom">Escolher datas</option>';
+  sel.innerHTML=html;
+  if(!periodoAtual) periodoAtual=sel.options[0].value;
+  sel.value=periodoAtual;
+}
+function getPeriodo(p){
+  const hs=hojeLocal();
+  if(p==='ano') return{ini:hs.slice(0,4)+'-01-01',fim:hs};
+  if(p==='custom'){
+    const de=document.getElementById('per-de')?.value, ate=document.getElementById('per-ate')?.value;
+    if(de&&ate) return{ini:de<=ate?de:ate,fim:de<=ate?ate:de};
+    if(de) return{ini:de,fim:hs};
+    return{ini:hs.slice(0,7)+'-01',fim:hs};
+  }
+  if(/^\d{4}-\d{2}$/.test(p||'')){
+    const [a,m]=p.split('-').map(Number);
+    const ult=new Date(a,m,0).getDate();
+    let fim=p+'-'+String(ult).padStart(2,'0'); if(fim>hs) fim=hs;
+    return{ini:p+'-01',fim};
+  }
+  return{ini:hs.slice(0,7)+'-01',fim:hs};
+}
+async function renderHistorico(){
+  const cont=document.getElementById('p-conteudo');
+  cont.innerHTML='<div class="loading">Carregando...</div>';
+  let {ini,fim}=getPeriodo(periodoAtual);
+  const piso=pisoVisao(), hoje=hojeLocal();
+  if(ini<piso) ini=piso;
+  if(fim>hoje) fim=hoje;
+  const porDia=ini<=fim?await batidasPorDia(ini,fim):{};
+  if(!colab) return;
+  const dias=[];
+  let diasTrab=0, atrasos=0, faltas=0;
+  for(let ds=ini;ds<=fim;ds=maisUmDia(ds)){
+    const o=analisarDia(ds,porDia);
+    if(!o.tipo) continue;
+    if(o.tipo==='trab') diasTrab++;
+    if(o.ehAtraso) atrasos++;
+    if(o.ehFalta) faltas++;
+    dias.push(o);
+  }
+  dias.reverse(); // mais recente no topo
+  const mostrar=dias.filter(o=>filtroDias==='falta'?o.ehFalta:filtroDias==='atraso'?o.ehAtraso:true);
 
-  // Advertências — o app grava: tipo, descricao, data_registro, criado_em
+  const lkA=atrasos?`<span class="lk" onclick="filtrarPor('atraso')">${atrasos} ${atrasos>1?'atrasos':'atraso'}</span>`:'0 atrasos';
+  const lkF=faltas?`<span class="lk" onclick="filtrarPor('falta')">${faltas} ${faltas>1?'faltas':'falta'}</span>`:'0 faltas';
+  let resumo=`${diasTrab} ${diasTrab===1?'dia trabalhado':'dias trabalhados'} · ${lkA} · ${lkF}`;
+  if(filtroDias) resumo+=`<br>Mostrando só ${filtroDias==='falta'?'as faltas':'os atrasos'} · <span class="lk" onclick="limparFiltro()">ver tudo</span>`;
+
+  const varios=ini.slice(0,4)!==fim.slice(0,4);
+  let lista='', anoAtual=null;
+  mostrar.forEach(o=>{
+    if(varios&&o.ds.slice(0,4)!==anoAtual){ if(anoAtual!==null) lista+='</div>'; anoAtual=o.ds.slice(0,4); lista+=`<div class="ano-sep">${anoAtual}</div><div class="lista">`; }
+    lista+=linhaDia(o,hoje);
+  });
+  if(varios&&anoAtual!==null) lista+='</div>';
+  if(!varios&&mostrar.length) lista=`<div class="lista">${lista}</div>`;
+  if(!mostrar.length) lista='<div class="loading">Nenhum dia neste período.</div>';
+
   let advHtml;
-  if(advs.length){
-    const plural=advs.length>1?'advertências':'advertência';
+  if(advsPortal.length){
+    const n=advsPortal.length;
     advHtml=`<div class="adv" style="display:flex;justify-content:space-between;align-items:center">
-      <span style="font-size:14px;color:var(--t1)">Você tem <b style="color:var(--r)">${advs.length}</b> ${plural} registrada${advs.length>1?'s':''}</span>
-      <span style="font-size:22px;font-weight:800;color:var(--r);font-family:var(--mono)">${advs.length}</span>
+      <span style="font-size:14px;color:var(--t1)">Você tem <b style="color:var(--r)">${n}</b> ${n>1?'advertências registradas':'advertência registrada'}</span>
+      <span style="font-size:22px;font-weight:800;color:var(--r);font-family:var(--mono)">${n}</span>
     </div>
     <div style="font-size:11px;color:var(--t3);margin-top:6px;padding:0 2px">Procure o RH ou seu encarregado para mais detalhes.</div>`;
-  } else {
-    advHtml='<div class="adv-ok"><span>Nenhuma advertência</span><span style="color:var(--g)">✓</span></div>';
+  } else advHtml='<div class="adv-ok"><span>Nenhuma advertência</span><span style="color:var(--g)">✓</span></div>';
+
+  cont.innerHTML=`<div class="hist-resumo">${resumo}</div>${lista}
+    <div class="sec-title" style="margin-top:2rem">Advertências</div>${advHtml}`;
+}
+function linhaDia(o,hoje){
+  const r=o.r;
+  let sub='', dir='';
+  if(o.tipo==='trab'){
+    sub=`<div class="linha-sub">${o.bats.map(b=>b.hora).join(' · ')}${o.ehAtraso?` <span class="etq atraso">atraso +${o.minAtraso}min</span>`:''}</div>`;
+    dir=o.ds>=hoje?'<span style="font-size:12px;color:var(--t3)">hoje</span>':(r.conta?fmtHM(r.saldo):'—');
+  } else if(o.tipo==='folga_comp'){
+    sub='<div class="linha-sub txt" style="color:#c9a25a">Folga compensatória</div>';
+    dir=r.conta?fmtHM(r.saldo):'—';
+  } else if(o.tipo==='ferias'){
+    sub='<div class="linha-sub txt" style="color:#a99df5">Férias</div>'; dir='—';
+  } else if(o.tipo==='afast'){
+    sub=`<div class="linha-sub txt" style="color:#7dd3fc">${esc(tipoAfastamentoDia[colab.cpf+'_'+o.ds]||'Afastamento')}</div>`; dir='—';
+  } else if(o.tipo==='falta'){
+    sub='<div class="linha-sub txt" style="color:var(--r)">Falta</div>'; dir='—';
   }
-
-  // Cabeçalho da lista: mostra se está filtrado
-  let tituloLista='Minhas batidas';
-  let limparBtn='';
-  if(filtroDias==='falta'){ tituloLista='Meus dias de falta'; limparBtn='<span onclick="limparFiltro()" style="color:var(--acc);cursor:pointer;text-transform:none;font-size:11px"> · ver tudo</span>'; }
-  if(filtroDias==='atraso'){ tituloLista='Meus dias com atraso'; limparBtn='<span onclick="limparFiltro()" style="color:var(--acc);cursor:pointer;text-transform:none;font-size:11px"> · ver tudo</span>'; }
-
-  cont.innerHTML=`
-    ${cardExperiencia()}
-    <div class="saldo-card">
-      <div class="saldo-lbl">Saldo do banco de horas</div>
-      <div class="saldo-val" style="color:${saldoTotal>=0?'var(--g)':'var(--r)'}">${fromMin(saldoTotal)}</div>
-      <div class="saldo-per">no período selecionado</div>
-      ${(ultimoAcertoFim && corteSaldo && ini<corteSaldo)?`<div style="margin-top:.75rem;padding-top:.75rem;border-top:.5px solid rgba(255,255,255,.08);font-size:11.5px;color:#8fd9b8;line-height:1.5">✓ As horas até ${fmtData(ultimoAcertoFim)} já foram acertadas. O saldo acima conta a partir daí.</div>`:''}
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="stat-v">${diasTrab}</div><div class="stat-l">Dias trab.</div></div>
-      <div class="stat ${atrasos?'clicavel':''} ${filtroDias==='atraso'?'ativo':''}" ${atrasos?'onclick="filtrarPor(\'atraso\')"':''}>
-        <div class="stat-v" style="color:${atrasos?'var(--o)':'var(--t1)'}">${atrasos}</div>
-        <div class="stat-l">Atrasos${atrasos?' ›':''}</div>
-      </div>
-      <div class="stat ${faltas?'clicavel':''} ${filtroDias==='falta'?'ativo':''}" ${faltas?'onclick="filtrarPor(\'falta\')"':''}>
-        <div class="stat-v" style="color:${faltas?'var(--r)':'var(--t1)'}">${faltas}</div>
-        <div class="stat-l">Faltas${faltas?' ›':''}</div>
-      </div>
-    </div>
-    <div class="sec-title">${tituloLista}${limparBtn}</div>
-    ${listaDiasHtml}
-    <div class="sec-title">Advertências</div>
-    ${advHtml}`;
+  return `<div class="linha"><div><div class="linha-dt">${fmtData(o.ds)}</div>${sub}</div><div class="linha-val">${dir}</div></div>`;
 }
 
-function filtrarPor(tipo){
-  filtroDias = (filtroDias===tipo) ? null : tipo; // clicar de novo limpa
-  carregarDados();
-}
-function limparFiltro(){
-  filtroDias=null;
-  carregarDados();
-}
-
+function filtrarPor(tipo){ filtroDias=(filtroDias===tipo)?null:tipo; renderHistorico(); }
+function limparFiltro(){ filtroDias=null; renderHistorico(); }
 function mudarPeriodo(p){
-  periodoAtual=p;
-  filtroDias=null; // limpa filtro de faltas/atrasos ao trocar período
-  document.querySelectorAll('.per-btn').forEach(b=>b.classList.toggle('on',b.dataset.per===p));
+  periodoAtual=p; filtroDias=null;
   const box=document.getElementById('per-custom');
   if(p==='custom'){
     box.classList.remove('hidden');
-    // Pré-preenche com o mês atual se ainda estiver vazio
     const de=document.getElementById('per-de'), ate=document.getElementById('per-ate');
-    if(!de.value){
-      const h=new Date();
-      de.value=h.toISOString().slice(0,7)+'-01';
-      ate.value=h.toISOString().split('T')[0];
-    }
-    carregarDados();
-  } else {
-    box.classList.add('hidden');
-    carregarDados();
-  }
+    if(!de.value){ const h=hojeLocal(); de.value=h.slice(0,7)+'-01'; ate.value=h; }
+    de.min=ate.min=pisoVisao(); de.max=ate.max=hojeLocal();
+  } else box.classList.add('hidden');
+  renderHistorico();
 }
 function aplicarPeriodoCustom(){
-  const de=document.getElementById('per-de').value;
-  const ate=document.getElementById('per-ate').value;
-  if(de&&ate){ filtroDias=null; carregarDados(); }
+  if(document.getElementById('per-de').value&&document.getElementById('per-ate').value){ filtroDias=null; renderHistorico(); }
 }
 
-function sair(){
-  colab=null;
+// ===== Abas =====
+function mudarAba(a){
+  document.querySelectorAll('.aba').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
+  document.getElementById('aba-ponto').classList.toggle('hidden',a!=='ponto');
+  document.getElementById('aba-avisos').classList.toggle('hidden',a!=='avisos');
+  window.scrollTo(0,0);
+}
+
+// ===== Avisos (com "Li e estou ciente") =====
+let avisos=[];
+const _TZ={timeZone:'America/Sao_Paulo'};
+function avData(ts){return new Date(ts).toLocaleDateString('pt-BR',Object.assign({day:'2-digit',month:'2-digit',year:'numeric'},_TZ));}
+function avDataHora(ts){const d=new Date(ts);return d.toLocaleDateString('pt-BR',Object.assign({day:'2-digit',month:'2-digit',year:'numeric'},_TZ))+' às '+d.toLocaleTimeString('pt-BR',Object.assign({hour:'2-digit',minute:'2-digit'},_TZ));}
+function avisosPendentes(){return avisos.filter(a=>!a.confirmado_em);}
+async function carregarAvisos(){
+  const {data}=await rpcPortal('portal_meus_avisos');
+  if(!colab) return;
+  avisos=(data?.ok?data.avisos:[])||[];
+  avisos.sort((a,b)=>String(b.publicado_em).localeCompare(String(a.publicado_em)));
+  renderAvisos();
+}
+const ICO_OK='<svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+const ICO_CHEV='<svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6a6a7a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg>';
+function renderAvisos(){
+  const pend=avisosPendentes(), lidos=avisos.filter(a=>a.confirmado_em);
+  document.getElementById('avisos-dot').classList.toggle('hidden',!pend.length);
+  const box=document.getElementById('p-avisos');
+  if(!avisos.length){ box.innerHTML='<div class="loading">Nenhum aviso por enquanto.</div>'; return; }
+  let h='';
+  if(pend.length){
+    h+=`<div style="font-size:12px;color:var(--t2);margin-bottom:12px">${pend.length} ${pend.length>1?'avisos aguardando':'aviso aguardando'} sua confirmação</div>`;
+    pend.forEach(a=>{
+      h+=`<div class="av-card">
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="av-tag">Novo</span><span style="font-size:12px;color:var(--t3)">${avData(a.publicado_em)}</span></div>
+        <div class="av-tit">${esc(a.titulo)}</div>
+        <div class="av-txt">${esc(a.texto)}</div>
+        <button class="btn" id="av-btn-${a.id}" onclick="confirmarAviso(${a.id},'aba')">Li e estou ciente</button>
+        <div class="av-nota">Ao confirmar, a data e a hora ficam registradas.</div>
+      </div>`;
+    });
+  }
+  if(lidos.length){
+    h+=`<div style="font-size:12px;color:var(--t2);margin:${pend.length?'14px':'0'} 0 0">Anteriores</div><div class="lista" style="margin-top:12px">`;
+    lidos.forEach(a=>{
+      h+=`<div class="av-item" onclick="this.classList.toggle('aberto')">
+        <div class="av-item-top">
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <div style="font-size:14px;font-weight:500">${esc(a.titulo)}</div>
+            <div class="av-ok">${ICO_OK}Você confirmou em ${avDataHora(a.confirmado_em)}</div>
+          </div>${ICO_CHEV}
+        </div>
+        <div class="av-txt"><span style="font-size:12px;color:var(--t3)">Publicado em ${avData(a.publicado_em)}</span>\n\n${esc(a.texto)}</div>
+      </div>`;
+    });
+    h+='</div>';
+  }
+  box.innerHTML=h;
+}
+async function confirmarAviso(id,origem){
+  const btn=document.getElementById(origem==='pop'?'avp-btn':'av-btn-'+id);
+  if(btn){btn.disabled=true;btn.textContent='Registrando...';}
+  const {data,error}=await rpcPortal('portal_confirmar_aviso',{p_aviso_id:id});
+  if(error||!data?.ok){
+    if(btn){btn.disabled=false;btn.textContent='Li e estou ciente';}
+    if(data?.erro!=='sessao') alert('Não foi possível registrar agora. Tente de novo.');
+    return;
+  }
+  const a=avisos.find(x=>x.id===id); if(a) a.confirmado_em=data.confirmado_em||new Date().toISOString();
+  renderAvisos();
+  if(origem==='pop') abrirProximoAviso();
+}
+// Pop-up ao entrar: mostra os avisos pendentes, um por vez
+let _avisosAdiados=new Set();
+function abrirProximoAviso(){
+  const a=avisosPendentes().find(x=>!_avisosAdiados.has(x.id));
+  const ov=document.getElementById('aviso-overlay');
+  if(!a){ ov.classList.remove('open'); checarFelicitacoes(); return; }
+  document.getElementById('avp-data').textContent=avData(a.publicado_em);
+  document.getElementById('avp-tit').textContent=a.titulo;
+  document.getElementById('avp-txt').textContent=a.texto;
+  const btn=document.getElementById('avp-btn');
+  btn.disabled=false; btn.textContent='Li e estou ciente';
+  btn.onclick=()=>confirmarAviso(a.id,'pop');
+  document.getElementById('avp-depois').onclick=()=>{_avisosAdiados.add(a.id);abrirProximoAviso();};
+  ov.classList.add('open');
+}
+
+// Chama uma função do portal com a chave da sessão. Se a sessão venceu, volta ao login.
+async function rpcPortal(nome,args){
+  if(!colab) return {data:null,error:null};
+  const r=await sb.rpc(nome,Object.assign({p_token:colab?.token||''},args||{}));
+  if(r.data && r.data.ok===false && r.data.erro==='sessao'){ sair('Sua sessão expirou. Entre de novo.'); }
+  return r;
+}
+
+function sair(msg){
+  if(colab&&colab.token){ sb.rpc('portal_sair',{p_token:colab.token}).then(()=>{},()=>{}); }
+  colab=null; periodoAtual=null; filtroDias=null; avisos=[]; _avisosAdiados=new Set();
+  cacheBat={ini:null,fim:null,porDia:{}};
+  document.getElementById('aviso-overlay').classList.remove('open');
+  document.getElementById('per-custom').classList.add('hidden');
   document.getElementById('tela-portal').classList.add('hidden');
   document.getElementById('tela-login').classList.remove('hidden');
   document.getElementById('l-cpf').value='';
   document.getElementById('l-senha').value='';
-  document.getElementById('l-err').textContent='';
+  document.getElementById('l-err').textContent=(typeof msg==='string')?msg:'';
 }
 </script>
+<!-- POP-UP DE AVISO (Li e estou ciente) -->
+<div id="aviso-overlay" class="felic-overlay">
+  <div class="felic-card av-pop">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><span class="av-tag">Novo aviso</span><span id="avp-data" style="font-size:12px;color:var(--t3)"></span></div>
+    <div class="av-tit" id="avp-tit" style="margin-bottom:10px"></div>
+    <div class="av-txt" id="avp-txt" style="margin-bottom:18px"></div>
+    <button class="btn" id="avp-btn">Li e estou ciente</button>
+    <button class="btn-sec" id="avp-depois">Ver depois</button>
+    <div class="av-nota" style="margin-top:10px">Ao confirmar, a data e a hora ficam registradas. O aviso continua na aba Avisos.</div>
+  </div>
+</div>
 <!-- POP-UP DE FELICITAÇÃO -->
 <div id="felic-overlay" class="felic-overlay">
   <div class="felic-card">

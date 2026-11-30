@@ -1005,7 +1005,7 @@ body.light .toast{background:rgba(255,255,255,.97);}
   <div class="modal">
     <div class="mhandle"></div>
     <div class="mtitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;display:inline-block;vertical-align:-2px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Configurações da empresa</div>
-    <div class="msub">Jornada padrão usada para cálculo de banco de horas e atrasos</div>
+    <div class="msub" id="cfg-jornada-base-lbl">Jornada padrão usada para cálculo de banco de horas e atrasos</div>
     <div class="field"><label>Horário de entrada</label><input type="time" id="cfg-entrada"></div>
     <div class="frow-2col" style="display:flex;gap:10px">
       <div class="field" style="flex:1"><label>Início do almoço</label><input type="time" id="cfg-almoco-ini"></div>
@@ -1016,6 +1016,11 @@ body.light .toast{background:rgba(255,255,255,.97);}
       <div class="field" style="flex:1"><label>Saída (Sexta)</label><input type="time" id="cfg-saida-sex"></div>
     </div>
     <div class="field"><label>Tolerância de atraso (minutos)</label><input type="number" id="cfg-tolerancia" min="0" max="60"></div>
+    <div class="field">
+      <label>Mudanças de jornada</label>
+      <div id="cfg-jornadas-lista" style="display:flex;flex-direction:column;gap:8px;margin-bottom:8px"></div>
+      <button class="btn-sm" style="width:100%" onclick="abrirNovaJornada()">+ Agendar nova jornada</button>
+    </div>
     <div class="field"><label>Modalidade de horas extras</label>
       <select id="cfg-modalidade">
         <option value="banco">Banco de horas (compensação em até 6 meses)</option>
@@ -1032,6 +1037,60 @@ body.light .toast{background:rgba(255,255,255,.97);}
     <div class="mactions">
       <button class="btn-sm" onclick="closeModals()">Cancelar</button>
       <button class="btn" onclick="salvarConfigEmpresa()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVO AVISO -->
+<div class="moverlay" id="m-aviso">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Novo aviso</div>
+    <div class="msub">Vai para toda a equipe ativa no portal do colaborador. Depois de publicado, não pode ser editado nem apagado, só arquivado.</div>
+    <div class="field"><label>Título</label><input type="text" id="av-titulo" maxlength="120" placeholder="Ex: Nova jornada de trabalho a partir de 16/12"></div>
+    <div class="field"><label>Texto</label><textarea id="av-texto" rows="8" style="width:100%;box-sizing:border-box;background:var(--s2);border:1px solid var(--b1);border-radius:var(--r8);padding:10px;color:var(--t1);font-family:inherit;font-size:14px;line-height:1.5;resize:vertical"></textarea></div>
+    <div class="mactions">
+      <button class="btn-sm" onclick="closeModals()">Cancelar</button>
+      <button class="btn" id="av-btn" onclick="publicarAviso()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAÇÕES DO AVISO -->
+<div class="moverlay" id="m-aviso-conf">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="avc-titulo">Confirmações</div>
+    <div class="msub" id="avc-sub"></div>
+    <div id="avc-lista" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column"></div>
+    <div class="mactions">
+      <button class="btn-sm" onclick="closeModals()">Fechar</button>
+      <button class="btn" id="avc-pdf">PDF de ciência</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL NOVA JORNADA (com data de vigência) -->
+<div class="moverlay" id="m-nova-jornada" style="z-index:210">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Agendar nova jornada</div>
+    <div class="msub">Vale a partir da data escolhida. Os dias anteriores continuam com a jornada atual.</div>
+    <div class="field"><label>Começa em</label><input type="date" id="nj-data"></div>
+    <div class="field"><label>Entrada</label><input type="time" id="nj-entrada" oninput="atualizarResumoNovaJornada()"></div>
+    <div class="frow-2col" style="display:flex;gap:10px">
+      <div class="field" style="flex:1"><label>Início do almoço</label><input type="time" id="nj-alm-ini" oninput="atualizarResumoNovaJornada()"></div>
+      <div class="field" style="flex:1"><label>Fim do almoço</label><input type="time" id="nj-alm-fim" oninput="atualizarResumoNovaJornada()"></div>
+    </div>
+    <div class="frow-2col" style="display:flex;gap:10px">
+      <div class="field" style="flex:1"><label>Saída (Seg–Qui)</label><input type="time" id="nj-saida" oninput="atualizarResumoNovaJornada()"></div>
+      <div class="field" style="flex:1"><label>Saída (Sexta)</label><input type="time" id="nj-saida-sex" oninput="atualizarResumoNovaJornada()"></div>
+    </div>
+    <div class="field"><label>Tolerância de atraso (minutos)</label><input type="number" id="nj-tol" min="0" max="60" oninput="atualizarResumoNovaJornada()"></div>
+    <div id="nj-resumo" style="font-size:12px;color:var(--t2);background:var(--s2);border-radius:10px;padding:10px 12px;margin-bottom:12px"></div>
+    <div class="mactions">
+      <button class="btn-sm" onclick="document.getElementById('m-nova-jornada').classList.remove('open')">Voltar</button>
+      <button class="btn" onclick="salvarNovaJornada()">Agendar</button>
     </div>
   </div>
 </div>
@@ -1114,6 +1173,26 @@ const COLORS=['#10b981','#3dd68c','#60a5fa','#f87171','#fb923c','#c084fc','#34d3
 let JORNADA={1:540,2:540,3:540,4:540,5:480}; // Seg-Qui 9h, Sex 8h (será recalculado pela config da empresa)
 let ENTRADA_PAD='07:00', SAIDA_SEMANA='17:30', SAIDA_SEX='16:30', TOL=5;
 let ALMOCO_INI='12:00', ALMOCO_FIM='13:30';
+// Mudanças de jornada com data de vigência (tabela iw_jornadas), em ordem crescente.
+// Antes da primeira mudança vale a jornada da configuração da empresa.
+let JORNADAS=[];
+let _jCache={};
+function _montaJ(e,ai,af,s,ss,tol){
+  const alm=toMin(af)-toMin(ai);
+  const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;
+  return {entrada:e,almocoIni:ai,almocoFim:af,saida:s,saidaSex:ss,tol:tol,min:{1:sem,2:sem,3:sem,4:sem,5:sex}};
+}
+// Jornada válida numa data (YYYY-MM-DD)
+function J(ds){
+  if(_jCache[ds]) return _jCache[ds];
+  let j=_montaJ(ENTRADA_PAD,ALMOCO_INI,ALMOCO_FIM,SAIDA_SEMANA,SAIDA_SEX,TOL);
+  for(const x of JORNADAS){
+    if(x.vigente_desde<=ds) j=_montaJ(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta,(x.tolerancia_min!=null?x.tolerancia_min:TOL));
+  }
+  _jCache[ds]=j;
+  return j;
+}
+function hojeISO(){return new Date().toISOString().split('T')[0];}
 let MODALIDADE_HORAS='banco';
 let empresaNome=''; // 'banco' ou 'mensal'
 let PLANO='free'; // sempre 'free', 'essencial' ou 'pro' — nunca null/undefined
@@ -1204,6 +1283,7 @@ function aplicarConfigEmpresa(cfg){
   const minSemana=toMin(SAIDA_SEMANA)-toMin(ENTRADA_PAD)-almocoMin;
   const minSexta=toMin(SAIDA_SEX)-toMin(ENTRADA_PAD)-almocoMin;
   JORNADA={1:minSemana,2:minSemana,3:minSemana,4:minSemana,5:minSexta};
+  _jCache={};
 }
 
 let funcionarios=[],exFuncionarios=[],advertencias=[],currentTab='dash',sbOk=false;
@@ -1247,7 +1327,7 @@ function getSemana(ds){
   const seg=new Date(d);seg.setDate(d.getDate()-(dow-1));
   return seg.toISOString().split('T')[0];
 }
-function jornadaMin(ds){return JORNADA[new Date(ds+'T12:00:00').getDay()]||0;}
+function jornadaMin(ds){return J(ds).min[new Date(ds+'T12:00:00').getDay()]||0;}
 function isDiaCompleto(ds, bats){
   // Hoje nunca conta como débito — só conta no dia seguinte
   const hoje=new Date().toISOString().split('T')[0];
@@ -1256,7 +1336,7 @@ function isDiaCompleto(ds, bats){
   const sorted=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
   return true; // dia anterior com qualquer registro: conta o que tiver
 }
-function saidaPadrao(ds){return new Date(ds+'T12:00:00').getDay()===5?SAIDA_SEX:SAIDA_SEMANA;}
+function saidaPadrao(ds){const j=J(ds);return new Date(ds+'T12:00:00').getDay()===5?j.saidaSex:j.saida;}
 
 function calcTrab(bats){
   const s=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
@@ -1445,8 +1525,105 @@ function abrirConfigEmpresa(){
     }
   });
 
+  renderListaJornadas();
+  const bl=document.getElementById('cfg-jornada-base-lbl');
+  if(bl) bl.textContent=JORNADAS.length?'Jornada inicial (vale até a primeira mudança agendada abaixo). Alterar aqui muda o cálculo de todos esses dias.':'Jornada padrão usada para cálculo de banco de horas e atrasos';
   document.getElementById('m-config').classList.add('open');
 }
+// ===== JORNADA COM VIGÊNCIA =====
+async function carregarJornadas(){
+  try{
+    const{data,error}=await sb.from('iw_jornadas').select('*').eq('empresa_id',empresaAtual).eq('ativo',true).order('vigente_desde',{ascending:true});
+    JORNADAS=error?[]:(data||[]);
+  }catch(e){ JORNADAS=[]; }
+  _jCache={};
+}
+function _hm(m){m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');}
+function textoJornada(j){
+  const igual=j.saida===j.saidaSex;
+  const sem=j.min[1], sex=j.min[5];
+  if(igual) return `Seg–Sex: ${j.entrada}–${j.saida} (${_hm(sem)}) · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min`;
+  return `Seg–Qui: ${j.entrada}–${j.saida} (${_hm(sem)}) · Sex: ${j.entrada}–${j.saidaSex} (${_hm(sex)}) · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min`;
+}
+function proximaJornadaTexto(){
+  const h=hojeISO();
+  const prox=JORNADAS.find(x=>x.vigente_desde>h);
+  if(!prox) return '';
+  return `<br><span style="color:var(--o)">A partir de ${fmtData(prox.vigente_desde)}:</span> ${textoJornada(J(prox.vigente_desde))}`;
+}
+function renderListaJornadas(){
+  const el=document.getElementById('cfg-jornadas-lista'); if(!el)return;
+  const h=hojeISO();
+  if(!JORNADAS.length){
+    el.innerHTML='<div style="font-size:12px;color:var(--t3)">Nenhuma mudança agendada. A jornada acima vale para todas as datas.</div>';
+    return;
+  }
+  el.innerHTML=JORNADAS.map(x=>{
+    const futura=x.vigente_desde>h;
+    const j=J(x.vigente_desde);
+    return `<div style="border:1px solid var(--b1);border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div style="font-size:12px;line-height:1.5"><b>A partir de ${fmtData(x.vigente_desde)}</b> ${futura?'<span class="chip" style="background:rgba(251,146,60,.13);color:var(--o)">agendada</span>':'<span class="chip g">em vigor</span>'}<br><span style="color:var(--t2)">${textoJornada(j)}</span></div>
+      ${futura?`<button class="btn-xs" style="color:var(--r);border-color:rgba(248,113,113,.3);flex-shrink:0" onclick="cancelarJornada(${x.id})">Cancelar</button>`:''}
+    </div>`;
+  }).join('');
+}
+function abrirNovaJornada(){
+  const h=hojeISO();
+  const j=J(h);
+  const amanha=new Date(Date.now()+86400000).toISOString().split('T')[0];
+  document.getElementById('nj-data').value='';
+  document.getElementById('nj-data').min=amanha;
+  document.getElementById('nj-entrada').value=j.entrada;
+  document.getElementById('nj-alm-ini').value=j.almocoIni;
+  document.getElementById('nj-alm-fim').value=j.almocoFim;
+  document.getElementById('nj-saida').value=j.saida;
+  document.getElementById('nj-saida-sex').value=j.saidaSex;
+  document.getElementById('nj-tol').value=j.tol;
+  atualizarResumoNovaJornada();
+  document.getElementById('m-nova-jornada').classList.add('open');
+}
+function atualizarResumoNovaJornada(){
+  const v=id=>document.getElementById(id).value;
+  const el=document.getElementById('nj-resumo');
+  if(!v('nj-entrada')||!v('nj-alm-ini')||!v('nj-alm-fim')||!v('nj-saida')||!v('nj-saida-sex')){el.textContent='';return;}
+  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),v('nj-saida-sex'),parseInt(v('nj-tol'))||0);
+  const semana=j.min[1]*4+j.min[5];
+  el.innerHTML=`Seg–Qui: <b>${_hm(j.min[1])}</b> por dia · Sexta: <b>${_hm(j.min[5])}</b> · Total: <b>${_hm(semana)} por semana</b>`;
+}
+async function salvarNovaJornada(){
+  const v=id=>document.getElementById(id).value;
+  const data=v('nj-data');
+  if(!data){toast('Informe a data em que a nova jornada começa.','err');return;}
+  if(data<=hojeISO()){toast('A nova jornada precisa começar numa data futura. Dias passados não mudam.','err');return;}
+  if(JORNADAS.some(x=>x.vigente_desde===data)){toast('Já existe uma mudança agendada para essa data.','err');return;}
+  for(const id of ['nj-entrada','nj-alm-ini','nj-alm-fim','nj-saida','nj-saida-sex']) if(!v(id)){toast('Preencha todos os horários.','err');return;}
+  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),v('nj-saida-sex'),parseInt(v('nj-tol'))||0);
+  if(j.min[1]<=0||j.min[5]<=0){toast('Os horários não fecham: confira entrada, almoço e saída.','err');return;}
+  const semana=j.min[1]*4+j.min[5];
+  if(!confirm(`Agendar nova jornada a partir de ${fmtData(data)}?\n\n${_hm(j.min[1])} de seg a qui, ${_hm(j.min[5])} na sexta (${_hm(semana)} por semana).\n\nOs dias anteriores continuam com a jornada atual.`))return;
+  const{error}=await sb.from('iw_jornadas').insert({
+    empresa_id:empresaAtual, vigente_desde:data,
+    entrada:v('nj-entrada'), almoco_ini:v('nj-alm-ini'), almoco_fim:v('nj-alm-fim'),
+    saida:v('nj-saida'), saida_sexta:v('nj-saida-sex'),
+    tolerancia_min:parseInt(v('nj-tol'))||0
+  });
+  if(error){toast('Erro ao agendar: '+error.message,'err');return;}
+  await carregarJornadas();
+  document.getElementById('m-nova-jornada').classList.remove('open');
+  renderListaJornadas();
+  toast('Nova jornada agendada para '+fmtData(data)+'.','ok');
+}
+async function cancelarJornada(id){
+  const x=JORNADAS.find(j=>j.id===id); if(!x)return;
+  if(x.vigente_desde<=hojeISO()){toast('Essa jornada já está em vigor e não pode ser cancelada.','err');return;}
+  if(!confirm('Cancelar a mudança de jornada agendada para '+fmtData(x.vigente_desde)+'?'))return;
+  const{error}=await sb.from('iw_jornadas').update({ativo:false}).eq('id',id);
+  if(error){toast('Erro: '+error.message,'err');return;}
+  await carregarJornadas();
+  renderListaJornadas();
+  toast('Mudança de jornada cancelada.','ok');
+}
+
 async function salvarConfigEmpresa(){
   if(!temAcesso('configuracoes')){
     toast('Configurações disponíveis no plano Essencial.','info');
@@ -1690,6 +1867,7 @@ async function initApp(){
         const{data:cfg}=await sb.from('empresas').select('nome,jornada_entrada,jornada_almoco_ini,jornada_almoco_fim,jornada_saida,jornada_saida_sexta,tolerancia_min,modalidade_horas,metodo_ponto,plano,plano_expira_em,onboarding_tour_visto,onboarding_checklist').eq('id',empresaAtual).single();
         if(cfg){ onbTourVisto=!!cfg.onboarding_tour_visto; onbChecklist=cfg.onboarding_checklist||{}; }
         aplicarConfigEmpresa(cfg);
+        await carregarJornadas();
       }
       await loadBase();
     }
@@ -1733,7 +1911,7 @@ const GRUPOS={
   inicio:{label:'Início', abas:[['dash','Dashboard']]},
   ponto:{label:'Ponto', abas:[['batidas','Batidas'],['banco','Banco de Horas'],['atrasos','Atrasos']]},
   equipe:{label:'Equipe', abas:[['equipe','Equipe'],['exfunc','Ex-funcionários']]},
-  gestao:{label:'Gestão', abas:[['ferias','Férias'],['calendario','Calendário'],['afastamentos','Atestados'],['epis','EPIs'],['adv','Advertências']]}
+  gestao:{label:'Gestão', abas:[['ferias','Férias'],['calendario','Calendário'],['afastamentos','Atestados'],['epis','EPIs'],['adv','Advertências'],['avisos','Avisos']]}
 };
 function grupoDaAba(tab){
   for(const [g,info] of Object.entries(GRUPOS)) if(info.abas.some(a=>a[0]===tab)) return g;
@@ -1780,7 +1958,7 @@ function goTab(tab){
   document.getElementById('t-'+tab+'-e')?.classList.add('on');
   const c=document.getElementById('content');
   c.innerHTML='<div class="loading">Carregando...</div>';c.scrollTop=0;
-  ({dash:renderDash,batidas:renderBatidas,banco:renderBanco,atrasos:renderAtrasos,equipe:renderEquipe,ferias:renderFerias,calendario:renderCalendario,exfunc:renderExFuncionarios,afastamentos:renderAfastamentos,epis:renderEpis,adv:renderAdv}[tab]||((c)=>c.innerHTML=''))(c);
+  ({dash:renderDash,batidas:renderBatidas,banco:renderBanco,atrasos:renderAtrasos,equipe:renderEquipe,ferias:renderFerias,calendario:renderCalendario,avisos:renderAvisos,exfunc:renderExFuncionarios,afastamentos:renderAfastamentos,epis:renderEpis,adv:renderAdv}[tab]||((c)=>c.innerHTML=''))(c);
 }
 
 // ===== DASHBOARD =====
@@ -1847,7 +2025,7 @@ async function renderDash(c){
     const bats=(mapaHoje[f.cpf]||[]).sort((a,b)=>a.hora.localeCompare(b.hora));
     if(bats.length&&bats[bats.length-1].tipo==='ENTRADA') presentes++;
     const ent=bats.find(b=>b.tipo==='ENTRADA'&&toMin(b.hora)<=toMin('10:00'));
-    if(ent&&toMin(ent.hora)-toMin(ENTRADA_PAD)>TOL) atrasos++;
+    if(ent&&toMin(ent.hora)-toMin(J(hoje).entrada)>J(hoje).tol) atrasos++;
   });
 
   // Banco geral do mês
@@ -1934,7 +2112,7 @@ async function renderDash(c){
       const ult=bats[bats.length-1];
       const dentro=ult?.tipo==='ENTRADA';
       const hora=ent?.hora||'—';
-      const at=ent?Math.max(0,toMin(ent.hora)-toMin(ENTRADA_PAD)):0;
+      const at=ent?Math.max(0,toMin(ent.hora)-toMin(J(hoje).entrada)):0;
       let motivoAusencia=null;
       if(bats.length===0){
         if(diasFeriasCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(127,119,221,.15);color:#a99df5">Férias</span>';
@@ -1942,7 +2120,7 @@ async function renderDash(c){
         else if(diasAfastamentoCpf.has(f.cpf+'_'+hoje)) motivoAusencia='<span class="chip" style="background:rgba(56,189,248,.12);color:#7dd3fc">'+nomeAfast(f.cpf,hoje)+'</span>';
         else if(isFeriado(hoje)) motivoAusencia='<span class="chip" style="background:rgba(245,158,11,.15);color:var(--o)">Feriado</span>';
       }
-      const stChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):at<=TOL?'<span class="chip g">Pontual</span>':`<span class="chip o">+${at}min</span>`;
+      const stChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):at<=J(hoje).tol?'<span class="chip g">Pontual</span>':`<span class="chip o">+${at}min</span>`;
       const sitChip=bats.length===0?(motivoAusencia||'<span class="chip r">Ausente</span>'):dentro?'<span class="chip g">No trabalho</span>':'<span class="chip a">Saiu</span>';
       return`<tr><td style="font-weight:700">${f.nome.split(' ')[0]}</td><td style="font-family:var(--mono)">${hora}</td><td>${stChip}</td><td>${sitChip}</td></tr>`;
     }).join('')}</tbody></table>
@@ -2036,7 +2214,7 @@ function renderRanking(regs){
     stats[r.cpf].dias.add(r.data_local);
     if(r.tipo==='ENTRADA'){
       const h=r.data_hora_local?.slice(11,16)||'00:00';
-      if(toMin(h)<=toMin('10:00')&&toMin(h)-toMin(ENTRADA_PAD)>TOL) stats[r.cpf].atrasos++;
+      if(toMin(h)<=toMin('10:00')&&toMin(h)-toMin(J(r.data_local).entrada)>J(r.data_local).tol) stats[r.cpf].atrasos++;
     }
   });
   const ranked=Object.entries(stats)
@@ -2287,11 +2465,12 @@ function montarSlotsBatida(data,bats,cpf,nome){
 
   const hoje=new Date().toISOString().split('T')[0];
   const agoraMin=new Date().getHours()*60+new Date().getMinutes();
-  const saidaSug=dow===5?SAIDA_SEX:SAIDA_SEMANA;
+  const jd=J(data);
+  const saidaSug=dow===5?jd.saidaSex:jd.saida;
   const janelas=[
-    {ini:fromMinHHMM(toMin(ENTRADA_PAD)-60),fim:fromMinHHMM(toMin(ENTRADA_PAD)+180),sugestao:ENTRADA_PAD},
-    {ini:fromMinHHMM(toMin(ALMOCO_INI)-60),fim:fromMinHHMM(toMin(ALMOCO_INI)+60),sugestao:ALMOCO_INI},
-    {ini:fromMinHHMM(toMin(ALMOCO_FIM)),fim:fromMinHHMM(toMin(ALMOCO_FIM)+60),sugestao:ALMOCO_FIM},
+    {ini:fromMinHHMM(toMin(jd.entrada)-60),fim:fromMinHHMM(toMin(jd.entrada)+180),sugestao:jd.entrada},
+    {ini:fromMinHHMM(toMin(jd.almocoIni)-60),fim:fromMinHHMM(toMin(jd.almocoIni)+60),sugestao:jd.almocoIni},
+    {ini:fromMinHHMM(toMin(jd.almocoFim)),fim:fromMinHHMM(toMin(jd.almocoFim)+60),sugestao:jd.almocoFim},
     {ini:fromMinHHMM(toMin(saidaSug)-150),fim:fromMinHHMM(toMin(saidaSug)+150),sugestao:saidaSug}
   ];
 
@@ -3170,7 +3349,7 @@ async function reloadBanco(){
       if(r.classe==='util'){
         const sorted=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
         const ent=sorted.find(b=>b.tipo==='ENTRADA'&&toMin(b.hora)<=toMin('10:00'));
-        if(ent&&toMin(ent.hora)-toMin(ENTRADA_PAD)>TOL)atrasos++;
+        if(ent&&toMin(ent.hora)-toMin(J(ds).entrada)>J(ds).tol)atrasos++;
       }
     }
     saldoGeral+=saldo;
@@ -3238,7 +3417,7 @@ async function reloadBanco(){
       <span style="font-family:var(--mono);font-size:16px;font-weight:700;color:${gc}">${saldoGeral>=0?'+':''}${fromMin(saldoGeral)}</span>
     </div>
     <div style="padding:.75rem 1rem;font-size:12px;color:var(--t2);line-height:1.8">
-      Seg–Qui: 07:00–17:30 (9h) · Sex: 07:00–16:30 (8h) · Almoço: 12:00–13:30 · Tolerância: ${TOL} min
+      ${textoJornada(J(hojeISO()))}${proximaJornadaTexto()}
     </div>
   </div>`;
   el.innerHTML=html;
@@ -3752,10 +3931,11 @@ function lancarDiaInteiro(){
   document.getElementById('m-diaint-sub').textContent=`${nome.split(' ')[0]} · ${fmtData(data)}`;
   // Pré-preenche com o padrão da empresa. Sexta usa a saída de sexta.
   const dow=new Date(data+'T12:00:00').getDay();
-  const saidaPad=(dow===5)?SAIDA_SEX:SAIDA_SEMANA;
-  document.getElementById('di-ent').value=ENTRADA_PAD;
-  document.getElementById('di-alm-sai').value=ALMOCO_INI;
-  document.getElementById('di-alm-volta').value=ALMOCO_FIM;
+  const jd=J(data);
+  const saidaPad=(dow===5)?jd.saidaSex:jd.saida;
+  document.getElementById('di-ent').value=jd.entrada;
+  document.getElementById('di-alm-sai').value=jd.almocoIni;
+  document.getElementById('di-alm-volta').value=jd.almocoFim;
   document.getElementById('di-sai').value=saidaPad;
   document.getElementById('di-motivo').value='';
   document.getElementById('di-motivo-texto').value='';
@@ -4415,7 +4595,7 @@ function resumoPresenca(regs){
     dias.add(r.data_local);
     if(r.tipo==='ENTRADA'){
       const h=r.data_hora_local?.slice(11,16)||'00:00';
-      if(toMin(h)<=toMin('10:00')&&toMin(h)-toMin(ENTRADA_PAD)>TOL) atrasos++;
+      if(toMin(h)<=toMin('10:00')&&toMin(h)-toMin(J(r.data_local).entrada)>J(r.data_local).tol) atrasos++;
     }
   });
   return {diasTrabalhados:dias.size, atrasos, totalBatidas:regs.length};
@@ -4876,10 +5056,10 @@ async function reloadAtrasos(){
       if(!bats||!bats.length){ocorrencias.push({tipo:'falta',data:ds,desc:'Falta — sem registro no dia'});continue;}
       const sorted=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
       const ent=sorted.find(b=>b.tipo==='ENTRADA'&&toMin(b.hora)<=toMin('10:00'));
-      if(ent){const at=toMin(ent.hora)-toMin(ENTRADA_PAD);if(at>TOL)ocorrencias.push({tipo:'atraso',data:ds,desc:`Entrada às ${ent.hora} — ${at} min de atraso`});}
+      if(ent){const at=toMin(ent.hora)-toMin(J(ds).entrada);if(at>J(ds).tol)ocorrencias.push({tipo:'atraso',data:ds,desc:`Entrada às ${ent.hora} — ${at} min de atraso`});}
       const saidas=sorted.filter(b=>b.tipo==='SAIDA'&&toMin(b.hora)>=toMin('15:00'));
       const ultSaida=saidas[saidas.length-1];
-      if(ultSaida){const pad=saidaPadrao(ds);const diff=toMin(pad)-toMin(ultSaida.hora);if(diff>TOL)ocorrencias.push({tipo:'saida',data:ds,desc:`Saída às ${ultSaida.hora} — ${diff} min antes`});}
+      if(ultSaida){const pad=saidaPadrao(ds);const diff=toMin(pad)-toMin(ultSaida.hora);if(diff>J(ds).tol)ocorrencias.push({tipo:'saida',data:ds,desc:`Saída às ${ultSaida.hora} — ${diff} min antes`});}
     }
     if(!ocorrencias.length){
       html+=`<div class="fcard"><div class="frow"><div class="fav" style="background:${f.color}22;color:${f.color}">${f.nome[0]}</div><div style="flex:1"><div class="fname">${f.nome.split(' ')[0]}</div><div class="fcargo">${f.cargo||'—'}</div></div><span class="chip g">Sem ocorrências</span></div></div>`;
@@ -5335,6 +5515,128 @@ function _pdfFim(doc,tGer,nomeArq){
   doc.save(nomeArq);
   tGer&&tGer.remove();
   toast('Relatório gerado!','ok');
+}
+
+// ===== AVISOS (com confirmação de leitura no portal) =====
+let avisosCache=[], cienciasCache=[];
+function _escHtml(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function _admISO(f){const a=String(f.admissao||''); return /^\d{4}-\d{2}-\d{2}/.test(a)?a.slice(0,10):'0000-00-00';}
+function _avisoDia(a){return new Date(a.publicado_em).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});}
+// Quem deve confirmar: funcionários ativos admitidos até o dia da publicação
+function destinatariosAviso(a){const d=_avisoDia(a);return funcionarios.filter(f=>f.ativo!==false&&_admISO(f)<=d);}
+function cienciasDoAviso(id){return cienciasCache.filter(c=>c.aviso_id===id);}
+async function carregarAvisos(){
+  const{data:av,error}=await sb.from('iw_avisos').select('*').eq('empresa_id',empresaAtual).order('publicado_em',{ascending:false});
+  if(error){avisosCache=[];cienciasCache=[];return error;}
+  avisosCache=av||[];
+  const ids=avisosCache.map(a=>a.id);
+  if(ids.length){
+    const{data:ci}=await sb.from('iw_avisos_ciencia').select('aviso_id,funcionario_id,cpf,confirmado_em').in('aviso_id',ids);
+    cienciasCache=ci||[];
+  } else cienciasCache=[];
+  return null;
+}
+async function renderAvisos(c){
+  if(perfilUsuario!=='admin'){c.innerHTML='<div class="empty">Somente o administrador gerencia avisos.</div>';return;}
+  const err=await carregarAvisos();
+  if(err){c.innerHTML='<div class="empty">Não foi possível carregar os avisos. Confira se o SQL de atualização foi rodado.<br><span style="font-size:11px;color:var(--t3)">'+_escHtml(err.message)+'</span></div>';return;}
+  const ativos=avisosCache.filter(a=>!a.arquivado), arq=avisosCache.filter(a=>a.arquivado);
+  const card=a=>{
+    const dest=destinatariosAviso(a);
+    const ci=cienciasDoAviso(a.id);
+    const conf=dest.filter(f=>ci.some(x=>x.funcionario_id===f.id)).length;
+    const pct=dest.length?Math.round(conf/dest.length*100):0;
+    const resumo=a.texto.length>180?a.texto.slice(0,180)+'…':a.texto;
+    return `<div class="tcard" style="padding:1rem 1.15rem;${a.arquivado?'opacity:.65':''}">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div style="font-size:15px;font-weight:700;line-height:1.3">${_escHtml(a.titulo)}</div>
+        <span style="font-size:11px;color:var(--t3);white-space:nowrap">${new Date(a.publicado_em).toLocaleDateString('pt-BR')}</span>
+      </div>
+      <div style="font-size:13px;color:var(--t2);line-height:1.5;margin:.5rem 0 .8rem;white-space:pre-line">${_escHtml(resumo)}</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:.8rem">
+        <div style="flex:1;height:6px;border-radius:99px;background:var(--s2);overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--acc)"></div></div>
+        <span style="font-size:12px;color:var(--t2);white-space:nowrap"><b style="color:var(--t1)">${conf} de ${dest.length}</b> confirmaram</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-sm" onclick="verConfirmacoesAviso(${a.id})">Ver confirmações</button>
+        <button class="btn-sm" onclick="gerarPdfCiencia(${a.id})">PDF de ciência</button>
+        ${a.arquivado?'':`<button class="btn-sm" style="color:var(--t3)" onclick="arquivarAviso(${a.id})">Arquivar</button>`}
+      </div>
+    </div>`;
+  };
+  c.innerHTML=`<div class="srow"><h3>Avisos</h3><button class="btn-sm" onclick="abrirNovoAviso()" style="background:var(--acc);color:#000;font-weight:600">+ Novo aviso</button></div>
+    <div style="font-size:12px;color:var(--t2);margin:-.25rem 0 1rem">Os avisos aparecem no portal do colaborador, que confirma com "Li e estou ciente". A confirmação fica registrada com data e hora.</div>
+    ${ativos.length?ativos.map(card).join(''):'<div class="empty">Nenhum aviso publicado.</div>'}
+    ${arq.length?`<details style="margin-top:1rem"><summary style="cursor:pointer;font-size:13px;color:var(--t2)">Arquivados (${arq.length})</summary><div style="margin-top:.75rem">${arq.map(card).join('')}</div></details>`:''}`;
+}
+function abrirNovoAviso(){
+  document.getElementById('av-titulo').value='';
+  document.getElementById('av-texto').value='';
+  document.getElementById('m-aviso').classList.add('open');
+}
+async function publicarAviso(){
+  const titulo=document.getElementById('av-titulo').value.trim();
+  const texto=document.getElementById('av-texto').value.trim();
+  if(!titulo||!texto){toast('Preencha o título e o texto.','err');return;}
+  if(!confirm('Publicar este aviso para toda a equipe?\n\nDepois de publicado ele não pode ser editado nem apagado, só arquivado.'))return;
+  const btn=document.getElementById('av-btn'); btn.disabled=true; btn.textContent='Publicando...';
+  const{error}=await sb.from('iw_avisos').insert({empresa_id:empresaAtual,titulo,texto});
+  btn.disabled=false; btn.textContent='Publicar';
+  if(error){toast('Erro ao publicar: '+error.message,'err');return;}
+  closeModals();
+  toast('Aviso publicado.','ok');
+  if(currentTab==='avisos') renderAvisos(document.getElementById('content'));
+}
+async function arquivarAviso(id){
+  if(!confirm('Arquivar este aviso?\n\nEle some do portal dos funcionários, mas o registro e as confirmações continuam guardados.'))return;
+  const{error}=await sb.from('iw_avisos').update({arquivado:true,arquivado_em:new Date().toISOString()}).eq('id',id);
+  if(error){toast('Erro: '+error.message,'err');return;}
+  toast('Aviso arquivado.','ok');
+  renderAvisos(document.getElementById('content'));
+}
+// Lista de quem confirmou e quem falta (inclui quem confirmou e depois saiu da empresa)
+function linhasCienciaAviso(a){
+  const ci=cienciasDoAviso(a.id);
+  const dest=destinatariosAviso(a);
+  const todos=[...funcionarios,...(exFuncionarios||[])];
+  const linhas=dest.map(f=>{const c=ci.find(x=>x.funcionario_id===f.id);return {nome:f.nome,cpf:f.cpf||'',em:c?c.confirmado_em:null};});
+  ci.forEach(c=>{ if(!linhas.some(l=>l.cpf===c.cpf)){const f=todos.find(x=>x.id===c.funcionario_id);linhas.push({nome:f?f.nome:c.cpf,cpf:c.cpf,em:c.confirmado_em});} });
+  return linhas.sort((x,y)=>(x.em?0:1)-(y.em?0:1)||x.nome.localeCompare(y.nome));
+}
+function verConfirmacoesAviso(id){
+  const a=avisosCache.find(x=>x.id===id); if(!a)return;
+  const linhas=linhasCienciaAviso(a);
+  const conf=linhas.filter(l=>l.em).length;
+  document.getElementById('avc-titulo').textContent=a.titulo;
+  document.getElementById('avc-sub').textContent=`Publicado em ${new Date(a.publicado_em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${conf} de ${linhas.length} confirmaram`;
+  document.getElementById('avc-lista').innerHTML=linhas.map(l=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--b1)">
+    <span style="font-size:14px">${_escHtml(l.nome)}</span>
+    ${l.em?`<span style="font-size:12px;color:var(--g);white-space:nowrap">Confirmou em ${new Date(l.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</span>`:'<span style="font-size:12px;color:var(--o)">Pendente</span>'}
+  </div>`).join('')||'<div class="empty">Ninguém deveria confirmar este aviso.</div>';
+  document.getElementById('avc-pdf').onclick=()=>gerarPdfCiencia(id);
+  document.getElementById('m-aviso-conf').classList.add('open');
+}
+async function gerarPdfCiencia(id){
+  const a=avisosCache.find(x=>x.id===id); if(!a)return;
+  const r=await _pdfStart('Termo de ciência de aviso'); if(!r) return;
+  const {doc,tGer}=r;
+  let y=32;
+  doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(30,30,40);
+  const tl=doc.splitTextToSize(a.titulo,182); doc.text(tl,14,y); y+=tl.length*6;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(110,110,120);
+  doc.text('Publicado no portal do colaborador em '+new Date(a.publicado_em).toLocaleString('pt-BR')+(a.arquivado?' · arquivado em '+new Date(a.arquivado_em).toLocaleString('pt-BR'):''),14,y); y+=7;
+  doc.setFontSize(10); doc.setTextColor(40,40,50);
+  const corpo=doc.splitTextToSize(a.texto,182);
+  corpo.forEach(l=>{ if(y>270){doc.addPage();y=20;} doc.text(l,14,y); y+=5; });
+  y+=4;
+  const linhas=linhasCienciaAviso(a);
+  _pdfTabela(doc,['Funcionário','CPF','Confirmação de leitura'],linhas.map(l=>[l.nome,l.cpf,l.em?'Li e estou ciente — '+new Date(l.em).toLocaleString('pt-BR'):'Não confirmou']),y);
+  const conf=linhas.filter(l=>l.em).length;
+  let fy=doc.lastAutoTable.finalY+6;
+  if(fy>280){doc.addPage();fy=20;}
+  doc.setFontSize(8.5); doc.setTextColor(90,90,100);
+  doc.text(conf+' de '+linhas.length+' funcionários confirmaram a leitura pelo portal do colaborador, com login próprio (CPF e senha pessoal).',14,fy);
+  _pdfFim(doc,tGer,'ciencia-aviso-'+a.id+'-'+new Date().toISOString().slice(0,10)+'.pdf');
 }
 
 // ===== RELATÓRIO: BANCO DE HORAS (acertos) =====
