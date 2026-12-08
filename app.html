@@ -354,6 +354,66 @@ body.light .toast{background:rgba(255,255,255,.97);}
 .ini-link{font-size:13px;font-weight:500;color:var(--acc);cursor:pointer}
 @media(max-width:1000px){.ini-cols{grid-template-columns:1fr}.ini-news{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.ini-kpis{grid-template-columns:1fr 1fr}.ini-news{grid-template-columns:1fr}.ini-ola{font-size:22px}.ini-kpi-v{font-size:24px}.ini-acao{display:none}}
+/* ===== Advertências ===== */
+.adv-tab{display:flex;flex-direction:column;gap:16px;max-width:1280px;margin:0 auto}
+.adv-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adv-pend{display:flex;align-items:center;gap:12px;background:var(--od);border:1px solid rgba(234,88,12,.3);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.45}
+.adv-pend .ini-link{margin-left:auto;white-space:nowrap}
+.adv-filtros{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.adv-segs{display:flex;gap:4px;background:var(--s2);padding:4px;border-radius:10px;font-size:13px}
+.adv-seg{padding:7px 14px;border-radius:7px;color:var(--t2);cursor:pointer;white-space:nowrap}
+.adv-seg.on{background:var(--s1);color:var(--t1);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.adv-busca{width:260px;margin:0;padding:9px 12px;font-size:13px;background:var(--s1);color:var(--t1);border:1px solid var(--b1);border-radius:10px;font-family:inherit;outline:none}
+.adv-busca:focus{border-color:var(--acc)}
+.adv-tabela{background:var(--s1);border:1px solid var(--b1);border-radius:14px;overflow:hidden}
+.adv-row{display:grid;grid-template-columns:1.4fr 1fr 1.4fr 1fr 28px;gap:16px;padding:14px 20px;align-items:center}
+.adv-head{font-size:12px;color:var(--t2);background:var(--s2);padding:10px 20px}
+.adv-linha{border-top:1px solid var(--b1);cursor:pointer}
+.adv-head+.adv-linha{border-top:none}
+.adv-linha:hover{background:var(--s2)}
+.adv-pessoa{display:flex;align-items:center;gap:12px;min-width:0}
+.adv-m{font-size:12px;color:var(--t2);display:none}
+.adv-ano-m{display:none}
+.adv-det-top .ini-link{white-space:nowrap}
+.adv-c-ult{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.adv-c-ano{display:flex;flex-direction:column;gap:6px}
+.adv-dots{display:flex;gap:4px}
+.adv-dots span{width:22px;height:6px;border-radius:99px}
+.adv-chev{text-align:right;color:var(--t2)}
+.adv-det{margin:0 20px 18px;padding:16px 20px;background:var(--s2);border-radius:10px}
+.adv-det-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px}
+.adv-item{display:flex;gap:16px}
+.adv-trilho{display:flex;flex-direction:column;align-items:center;width:28px;flex:none}
+.adv-num{width:28px;height:28px;border-radius:99px;background:var(--s1);border:1.5px solid var(--b2);font-family:var(--mono);font-size:12px;display:flex;align-items:center;justify-content:center}
+.adv-num.ult{border-color:var(--r);color:var(--r)}
+.adv-linha-v{flex:1;width:1.5px;background:var(--b2);margin:4px 0}
+.adv-corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-bottom:18px}
+.adv-item:last-child .adv-corpo{padding-bottom:0}
+.adv-txt{font-size:13px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+.adv-item.anulada .adv-txt,.adv-item.anulada .adv-dt{text-decoration:line-through;color:var(--t3)}
+.adv-item.anulada .chip{opacity:.5}
+.adv-doc{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--acc);font-weight:500;text-decoration:none;width:fit-content}
+.adv-doc img{width:30px;height:38px;object-fit:cover;border-radius:4px;border:1px solid var(--b1)}
+@media(max-width:760px){
+  .adv-pend{flex-direction:column;align-items:flex-start;gap:6px}
+  .adv-pend .ini-link{margin-left:0}
+  .adv-filtros{flex-direction:column;align-items:stretch}
+  .adv-segs{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;text-align:center}
+  .adv-seg{padding:8px 4px}
+  .adv-busca{width:100%}
+  .adv-head{display:none}
+  .adv-row{grid-template-columns:1fr auto;gap:6px 12px;padding:14px 16px}
+  .adv-pessoa{grid-column:1}
+  .adv-c-n{grid-column:2;grid-row:1;text-align:right}
+  .adv-m{display:inline}
+  .adv-ano-d{display:none}
+  .adv-ano-m{display:inline}
+  .adv-c-ult{grid-column:1}
+  .adv-c-ano{grid-column:2;align-items:flex-end}
+  .adv-chev{display:none}
+  .adv-det{margin:0 12px 14px;padding:14px}
+  .adv-item{gap:12px}
+}
 .fer-alerta{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:10px;line-height:1.45}
 .fer-alerta.o{background:var(--od);color:var(--t1);border:1px solid rgba(234,88,12,.3)}
 .fer-alerta.o svg{color:var(--o)}
@@ -1192,18 +1252,11 @@ body.light .toast{background:rgba(255,255,255,.97);}
     <div class="mhandle"></div>
     <div class="mtitle">Nova advertência</div>
     <div class="msub" id="m-adv-sub"></div>
-    <div class="field"><label>Grau</label>
-      <select id="adv-grau">
-        <option value="1a">1ª advertência</option>
-        <option value="2a">2ª advertência</option>
-        <option value="3a">3ª advertência</option>
-        <option value="suspensao">Suspensão</option>
-      </select>
-    </div>
     <div class="field"><label>Modalidade</label>
       <select id="adv-modalidade" onchange="advToggleImagem()">
         <option value="verbal">Verbal</option>
         <option value="escrita">Escrita</option>
+        <option value="suspensao">Suspensão</option>
       </select>
     </div>
     <div class="field"><label>Motivo</label>
@@ -1214,7 +1267,7 @@ body.light .toast{background:rgba(255,255,255,.97);}
     </div>
     <div class="field"><label>Descrição</label><textarea id="adv-desc" rows="3"></textarea></div>
     <div class="field" id="adv-imagem-box" style="display:none">
-      <label>Documento ou evidência (imagem)</label>
+      <label>Foto do documento assinado</label>
       <input type="file" id="adv-imagem" accept="image/*" onchange="advPreviewImagem()" style="width:100%;font-size:13px;color:var(--t2)">
       <div id="adv-imagem-preview" style="margin-top:8px;display:none">
         <img id="adv-imagem-thumb" style="max-width:100%;max-height:180px;border-radius:10px;border:1px solid var(--b1)">
@@ -1224,6 +1277,38 @@ body.light .toast{background:rgba(255,255,255,.97);}
     <div class="mactions">
       <button class="btn-sm" onclick="closeModals()">Cancelar</button>
       <button class="btn" id="adv-btn-salvar" onclick="saveAdv()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ANULAR ADVERTÊNCIA -->
+<div class="moverlay" id="m-adv-anular">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Anular advertência</div>
+    <div class="msub" id="advn-sub"></div>
+    <div style="font-size:13px;color:var(--t2);line-height:1.5;margin-bottom:12px">A advertência não é apagada: fica no histórico, riscada, com o motivo da anulação, e deixa de contar.</div>
+    <div class="field"><label>Motivo da anulação</label><textarea id="advn-motivo" rows="3" placeholder="Ex: registrada no funcionário errado"></textarea></div>
+    <div class="mactions">
+      <button class="btn-sm" onclick="closeModals()">Cancelar</button>
+      <button class="btn" id="advn-btn" style="background:var(--r);color:#fff" onclick="advConfirmarAnular()">Anular</button>
+    </div>
+  </div>
+</div>
+<!-- MODAL COMPLETAR ADVERTÊNCIA -->
+<div class="moverlay" id="m-adv-comp">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Completar advertência</div>
+    <div class="msub" id="advc-sub"></div>
+    <div class="field"><label>Descrição (o que aconteceu)</label><textarea id="advc-desc" rows="4"></textarea></div>
+    <div class="field"><label>Foto do documento assinado</label>
+      <div id="advc-atual" style="margin-bottom:8px"></div>
+      <input type="file" id="advc-imagem" accept="image/*" style="width:100%;font-size:13px;color:var(--t2)">
+    </div>
+    <div class="mactions">
+      <button class="btn-sm" onclick="closeModals()">Cancelar</button>
+      <button class="btn" id="advc-btn" onclick="advSalvarCompletar()">Salvar</button>
     </div>
   </div>
 </div>
@@ -4343,7 +4428,7 @@ async function renderEquipe(c){
   const g=document.getElementById('flist');
   if(!funcionarios.length){g.innerHTML='<div class="empty">Nenhum funcionário.</div>';return;}
   funcionarios.forEach(f=>{
-    const af=advertencias.filter(a=>a.funcionario_id===f.id).length;
+    const af=advertencias.filter(a=>a.funcionario_id===f.id&&!a.anulada).length;
     const d=document.createElement('div');d.className='fcard';
     const fmtDate=ds=>{if(!ds)return'—';const[y,m,dv]=ds.split('-');return dv+'/'+m+'/'+y;};
     const fmtAniv=ds=>{if(!ds)return'—';const[y,m,dv]=ds.split('-');return dv+'/'+m;};
@@ -4819,7 +4904,7 @@ async function carregarTimeline(cpf,funcId,f){
   if(f?.admissao) eventos.push({data:f.admissao,tipo:'admissao',titulo:'Admissão',desc:f.cargo||'Início na empresa'});
   (adv.data||[]).forEach(a=>eventos.push({
     data:(a.data||a.criado_em||'').split('T')[0], tipo:'advertencia',
-    titulo:'Advertência'+(a.tipo?' — '+a.tipo:''), desc:a.motivo||a.descricao||''
+    titulo:'Advertência'+(a.tipo?' — '+a.tipo:'')+(a.anulada?' (anulada)':''), desc:(a.motivo||a.descricao||'')+(a.anulada&&a.motivo_anulacao?' · Anulada: '+a.motivo_anulacao:'')
   }));
   (afast.data||[]).forEach(a=>eventos.push({
     data:a.data_inicio, tipo:'afastamento',
@@ -5094,38 +5179,206 @@ async function delEntrega(id){
   renderEpis(document.getElementById('content'));
 }
 
+// ===== ADVERTÊNCIAS (agrupadas por funcionário) =====
+let advFiltro='ativos', advBusca='', advAbertos=new Set();
+function _advISO(a){
+  if(a.criado_em) { const d=new Date(a.criado_em); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  const m=String(a.data_registro||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/); return m?`${m[3]}-${m[2]}-${m[1]}`:'';
+}
+function _advMod(a){return a.modalidade||(a.grau==='suspensao'?'suspensao':'');}
+function _advPrecisaFoto(a){const m=_advMod(a);return (m==='escrita'||m==='suspensao')&&!a.imagem_url;}
+// Agrupa por funcionário, numera em ordem de data (anuladas não contam)
+function _advGrupos(){
+  const todos=[...funcionarios.map(f=>({...f,_ex:false})),...(exFuncionarios||[]).map(f=>({...f,_ex:true}))];
+  const g={};
+  advertencias.forEach(a=>{
+    let f=todos.find(x=>String(x.id)===String(a.funcionario_id));
+    if(!f) f=todos.find(x=>x.nome===a.funcionario_nome);
+    const k=f?'f'+f.id:'n'+(a.funcionario_nome||'?');
+    if(!g[k]) g[k]={f:f||{nome:a.funcionario_nome||'—',_ex:true,id:null},itens:[]};
+    g[k].itens.push(a);
+  });
+  const hoje=_fHoje(), umAno=_fAdd(hoje,-365);
+  return Object.values(g).map(x=>{
+    x.itens.sort((a,b)=>(_advISO(a)+String(a.id)).localeCompare(_advISO(b)+String(b.id)));
+    let n=0; x.itens.forEach(a=>{a._n=a.anulada?null:++n;});
+    x.validas=x.itens.filter(a=>!a.anulada);
+    x.ultima=x.validas[x.validas.length-1]||null;
+    x.ano=x.validas.filter(a=>_advISO(a)>=umAno).length;
+    return x;
+  });
+}
 function renderAdv(c){
   if(!temAcesso('adv')){c.innerHTML=cardUpgrade('adv','essencial');return;}
-  c.innerHTML=`<div class="srow"><h3>Advertências</h3><div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;color:var(--t2)">${advertencias.length} total</span><button class="btn-sm" onclick="novaAdvertencia()" style="white-space:nowrap;background:var(--acc);color:#000;font-weight:600">+ Nova</button><button class="btn-sm" onclick="gerarRelAdv()" style="white-space:nowrap;display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>PDF</button></div></div><div id="al"></div>`;
-  const al=document.getElementById('al');
-  if(!advertencias.length){al.innerHTML='<div class="empty">Nenhuma advertência.</div>';return;}
-  let advHtml='<div class="fgrid2">';
-  const GRAU_LBL={'1a':'1ª advertência','2a':'2ª advertência','3a':'3ª advertência','suspensao':'Suspensão'};
-  advertencias.forEach(a=>{
-    const grauChip=a.grau?`<span class="chip" style="background:rgba(127,119,221,.15);color:#a99df5">${GRAU_LBL[a.grau]||a.grau}</span>`:'';
-    const modChip=a.modalidade?`<span class="chip" style="background:${a.modalidade==='escrita'?'rgba(56,189,248,.13);color:#7dd3fc':'rgba(138,138,154,.15);color:var(--t2)'}">${a.modalidade==='escrita'?'Escrita':'Verbal'}</span>`:'';
-    const imgHtml=a.imagem_url?`<div style="margin-top:8px"><img src="${a.imagem_url}" onclick="window.open('${a.imagem_url}','_blank')" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--b1);cursor:pointer" title="Clique para ampliar"></div>`:'';
-    advHtml+=`<div class="advcard">
-      <div style="font-size:13px;font-weight:700;margin-bottom:5px">${(a.funcionario_nome||'').split(' ')[0]} <span class="chip o">${a.tipo||''}</span></div>
-      ${(grauChip||modChip)?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">${grauChip}${modChip}</div>`:''}
-      <div style="font-size:12px;color:var(--t2);line-height:1.5">${a.descricao||'Sem descrição'}</div>
-      ${imgHtml}
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
-        <span style="font-size:11px;color:var(--t3)">${a.data_registro||''}</span>
-        <button class="btn-xs" style="color:var(--r);border-color:rgba(248,113,113,.3)" onclick="delAdv(${a.id})">Remover</button>
-      </div></div>`;
-  });
-  advHtml+='</div>';
-  al.innerHTML=advHtml;
+  const grupos=_advGrupos();
+  const nAt=grupos.filter(x=>!x.f._ex).length, nEx=grupos.filter(x=>x.f._ex).length;
+  // Pendências (só de quem ainda trabalha): sem descrição ou escrita sem foto do documento
+  let pend='';
+  grupos.filter(x=>!x.f._ex).forEach(x=>x.validas.forEach(a=>{
+    const nome=_escHtml(x.f.nome.split(' ')[0]), dt=_fBRc(_advISO(a));
+    if(!String(a.descricao||'').trim()) pend+=`<div class="adv-pend"><span><b>${nome}</b> · a advertência de ${dt} está <b>sem descrição</b>. Sem o motivo escrito, ela vale pouco se for contestada.</span><span class="ini-link" onclick="advCompletar(${a.id})">Completar →</span></div>`;
+    else if(_advPrecisaFoto(a)) pend+=`<div class="adv-pend"><span><b>${nome}</b> · a advertência de ${dt} é ${_advMod(a)==='suspensao'?'suspensão':'escrita'} e está <b>sem foto do documento assinado</b>.</span><span class="ini-link" onclick="advCompletar(${a.id})">Anexar →</span></div>`;
+  }));
+  const b=advBusca.trim().toLowerCase();
+  const lista=grupos.filter(x=>(advFiltro==='todos'||(advFiltro==='ex')===!!x.f._ex)&&(!b||x.f.nome.toLowerCase().includes(b)))
+    .sort((p,q)=>(!!p.f._ex-!!q.f._ex)||String(_advISO(q.ultima||q.itens[q.itens.length-1])).localeCompare(String(_advISO(p.ultima||p.itens[p.itens.length-1]))));
+  const seg=(v,t)=>`<span class="adv-seg${advFiltro===v?' on':''}" onclick="advFiltro='${v}';renderAdv(document.getElementById('content'))">${t}</span>`;
+  let h=`<div class="adv-tab">
+    <div class="adv-top">
+      <div><div style="font-size:20px;font-weight:600">Advertências</div><div style="font-size:13px;color:var(--t2);margin-top:2px">Histórico disciplinar de cada funcionário, em ordem</div></div>
+      <div style="display:flex;gap:8px"><button class="btn-sm" onclick="gerarRelAdv()">PDF</button><button class="btn-sm accent" onclick="novaAdvertencia()" style="font-weight:600">+ Nova</button></div>
+    </div>
+    ${pend}
+    <div class="adv-filtros">
+      <div class="adv-segs">${seg('ativos','Ativos · '+nAt)}${seg('ex','Ex-funcionários · '+nEx)}${seg('todos','Todos')}</div>
+      <input type="search" class="adv-busca" placeholder="Buscar funcionário" value="${_escHtml(advBusca)}" oninput="advBusca=this.value;clearTimeout(window._advT);window._advT=setTimeout(()=>{renderAdv(document.getElementById('content'));const i=document.querySelector('.adv-busca');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)">
+    </div>`;
+  if(!lista.length){
+    h+=`<div class="ini-card" style="text-align:center;color:var(--t2);font-size:13px;padding:2rem">${b?'Ninguém encontrado com esse nome.':advFiltro==='ex'?'Nenhuma advertência de ex-funcionários.':'Nenhuma advertência registrada.'}</div>`;
+  } else {
+    const blocos=advFiltro==='todos'?[['',lista.filter(x=>!x.f._ex)],['Ex-funcionários',lista.filter(x=>x.f._ex)]]:[['',lista]];
+    blocos.forEach(([tit,l])=>{
+      if(!l.length) return;
+      if(tit) h+=`<div style="display:flex;align-items:baseline;gap:10px;margin-top:8px"><div style="font-size:16px;font-weight:600">${tit}</div><div style="font-size:12px;color:var(--t2)">o histórico fica guardado</div></div>`;
+      h+=`<div class="adv-tabela"><div class="adv-row adv-head"><div>Funcionário</div><div>Advertências</div><div>Última</div><div>Nos últimos 12 meses</div><div></div></div>`;
+      l.forEach(x=>{h+=_advLinha(x);});
+      h+='</div>';
+    });
+  }
+  c.innerHTML=h+'</div>';
 }
-async function delAdv(id){
-  await sb.from('iw_advertencias').delete().eq('id',id);
-  advertencias=advertencias.filter(a=>a.id!==id);
-  renderAdv(document.getElementById('content'));
+function _advLinha(x){
+  const f=x.f, k=f.id?'f'+f.id:'n'+encodeURIComponent(f.nome).replace(/'/g,'%27'), aberto=advAbertos.has(k);
+  const sub=f._ex?(f.desligado_em?'Desligado em '+_fBR(String(f.desligado_em).slice(0,10)):'Desligado'):_escHtml(f.cargo||'');
+  const u=x.ultima;
+  const dots=[0,1,2].map(i=>`<span style="background:${i<x.ano?(x.ano>=3?'var(--r)':'var(--o)'):'var(--s3)'}"></span>`).join('');
+  let html=`<div class="adv-row adv-linha${aberto?' on':''}" onclick="advToggle('${k}')">
+    <div class="adv-pessoa"><div class="ini-av" style="${f._ex?'background:var(--s3);color:var(--t2)':''}">${_escHtml((f.nome||'?')[0])}</div><div style="min-width:0"><div style="font-size:14px;font-weight:500">${_escHtml(f.nome.split(' ')[0])}</div><div style="font-size:12px;color:var(--t2)">${sub}</div></div></div>
+    <div class="adv-c-n"><span class="mono" style="font-size:20px">${x.validas.length}</span><span class="adv-m"> ${x.validas.length===1?'advertência':'advertências'}</span></div>
+    <div class="adv-c-ult">${u?`<span class="mono" style="font-size:13px">${_fBR(_advISO(u))}</span> <span class="chip o">${_escHtml(u.tipo||'')}</span>`:'<span style="color:var(--t3)">—</span>'}</div>
+    <div class="adv-c-ano"><div class="adv-dots">${dots}</div><span class="adv-ano-d" style="font-size:12px;color:var(--t2)">${x.ano} ${x.ano===1?'advertência':'advertências'}</span><span class="adv-ano-m" style="font-size:12px;color:var(--t2)">${x.ano} nos últimos 12 meses</span></div>
+    <div class="adv-chev">${aberto?'▴':'▾'}</div>
+  </div>`;
+  if(aberto){
+    html+=`<div class="adv-det"><div class="adv-det-top"><span style="font-size:12px;color:var(--t2)">Do mais antigo para o mais recente</span>${f.id?`<span class="ini-link" onclick="event.stopPropagation();gerarRelAdvFunc('${k}')">PDF do histórico ↓</span>`:''}</div>`;
+    x.itens.forEach((a,i)=>{html+=_advItem(a,i===x.itens.length-1);});
+    html+='</div>';
+  }
+  return html;
+}
+function _advItem(a,ult){
+  const mod=_advMod(a);
+  const modChip=mod==='escrita'?'<span class="chip b">Escrita</span>':mod==='verbal'?'<span class="chip" style="background:var(--s3);color:var(--t2)">Verbal</span>':mod==='suspensao'?'<span class="chip r">Suspensão</span>':'';
+  const desc=String(a.descricao||'').trim();
+  const doc=a.imagem_url?`<a class="adv-doc" href="${_escHtml(a.imagem_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img src="${_escHtml(a.imagem_url)}" alt="">Documento assinado</a>`
+    :(_advPrecisaFoto(a)&&!a.anulada?'<div style="font-size:12px;color:var(--r)">Sem foto do documento assinado</div>':'');
+  const anul=a.anulada?`<div style="font-size:12px;color:var(--t2)">Anulada${a.anulada_em?' em '+_fBR(String(a.anulada_em).slice(0,10)):''}${a.motivo_anulacao?': '+_escHtml(a.motivo_anulacao):''}</div>`:'';
+  return `<div class="adv-item${a.anulada?' anulada':''}">
+    <div class="adv-trilho"><div class="adv-num${ult&&!a.anulada?' ult':''}">${a._n?a._n+'ª':'—'}</div>${ult?'':'<div class="adv-linha-v"></div>'}</div>
+    <div class="adv-corpo">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="mono adv-dt" style="font-size:13px">${_fBR(_advISO(a))}</span><span class="chip o">${_escHtml(a.tipo||'')}</span>${modChip}</div>
+        <div style="position:relative;display:flex;gap:6px;align-items:center" onclick="event.stopPropagation()">
+          <span class="fer-acoes hidden" id="adv-ac-${a.id}">${a.anulada?'':`<button class="btn-xs" onclick="advCompletar(${a.id})">Completar</button> <button class="btn-xs" style="color:var(--r);border-color:rgba(248,113,113,.3)" onclick="advAnular(${a.id})">Anular</button>`}</span>
+          ${a.anulada?'':`<button class="fer-mais" aria-label="Opções" onclick="document.getElementById('adv-ac-${a.id}').classList.toggle('hidden')">⋯</button>`}
+        </div>
+      </div>
+      <div class="adv-txt" style="${desc?'':'color:var(--t2);font-style:italic'}">${desc?_escHtml(desc):'Sem descrição'}</div>
+      ${doc}${anul}
+    </div>
+  </div>`;
+}
+function advToggle(k){ if(advAbertos.has(k)) advAbertos.delete(k); else advAbertos.add(k); renderAdv(document.getElementById('content')); }
+
+// Anular: pede o motivo e mantém no histórico
+let advAnularId=null;
+function advAnular(id){
+  advAnularId=id;
+  const a=advertencias.find(x=>String(x.id)===String(id)); if(!a) return;
+  document.getElementById('advn-sub').textContent=`${(a.funcionario_nome||'').split(' ')[0]} · ${a.tipo||''} de ${_fBR(_advISO(a))}`;
+  document.getElementById('advn-motivo').value='';
+  document.getElementById('m-adv-anular').classList.add('open');
+}
+async function advConfirmarAnular(){
+  const motivo=document.getElementById('advn-motivo').value.trim();
+  if(motivo.length<5){toast('Escreva o motivo da anulação.','err');return;}
+  const btn=document.getElementById('advn-btn'); btn.disabled=true;
+  const upd={anulada:true,anulada_em:new Date().toISOString(),motivo_anulacao:motivo};
+  const{error}=await sb.from('iw_advertencias').update(upd).eq('id',advAnularId);
+  btn.disabled=false;
+  if(error){toast('Erro ao anular: '+error.message,'err');return;}
+  const a=advertencias.find(x=>String(x.id)===String(advAnularId)); if(a) Object.assign(a,upd);
+  toast('Advertência anulada. Ela continua no histórico.','ok');
+  closeModals(); renderAdv(document.getElementById('content'));
 }
 
-// ===== MODAIS =====
-// Seletor de funcionário para nova advertência (aba Advertências — serve admin e encarregado)
+// Completar: descrição e foto do documento (não muda tipo, data nem modalidade)
+let advCompId=null, advCompFile=null;
+function advCompletar(id){
+  const a=advertencias.find(x=>String(x.id)===String(id)); if(!a) return;
+  advCompId=id; advCompFile=null;
+  document.getElementById('advc-sub').textContent=`${(a.funcionario_nome||'').split(' ')[0]} · ${a.tipo||''} de ${_fBR(_advISO(a))}`;
+  document.getElementById('advc-desc').value=a.descricao||'';
+  document.getElementById('advc-imagem').value='';
+  document.getElementById('advc-atual').innerHTML=a.imagem_url?`<a class="adv-doc" href="${_escHtml(a.imagem_url)}" target="_blank" rel="noopener"><img src="${_escHtml(a.imagem_url)}" alt="">Documento atual</a>`:'<span style="font-size:12px;color:var(--t2)">Nenhum documento anexado.</span>';
+  document.getElementById('m-adv-comp').classList.add('open');
+}
+async function advSalvarCompletar(){
+  const a=advertencias.find(x=>String(x.id)===String(advCompId)); if(!a) return;
+  const btn=document.getElementById('advc-btn'); btn.disabled=true; btn.textContent='Salvando...';
+  const upd={descricao:document.getElementById('advc-desc').value.trim()};
+  const inp=document.getElementById('advc-imagem'); advCompFile=inp.files&&inp.files[0];
+  if(advCompFile){
+    const ext=(advCompFile.name.split('.').pop()||'jpg').toLowerCase();
+    const caminho=(empresaAtual||1)+'/adv_'+a.id+'_'+Date.now()+'.'+ext;
+    const{error:upErr}=await sb.storage.from('advertencias').upload(caminho,advCompFile,{upsert:true});
+    if(upErr){btn.disabled=false;btn.textContent='Salvar';toast('Erro ao enviar imagem: '+upErr.message,'err');return;}
+    const{data:pub}=sb.storage.from('advertencias').getPublicUrl(caminho);
+    upd.imagem_url=pub?.publicUrl||caminho;
+  }
+  const{error}=await sb.from('iw_advertencias').update(upd).eq('id',a.id);
+  btn.disabled=false; btn.textContent='Salvar';
+  if(error){toast('Erro ao salvar: '+error.message,'err');return;}
+  Object.assign(a,upd);
+  toast('Advertência atualizada.','ok');
+  closeModals(); renderAdv(document.getElementById('content'));
+}
+
+// ===== PDFs =====
+function _advLinhasPdf(itens){
+  return itens.map(a=>[
+    a._n?a._n+'ª':'Anulada',
+    _fBR(_advISO(a)),
+    a.tipo||'—',
+    ({verbal:'Verbal',escrita:'Escrita',suspensao:'Suspensão'})[_advMod(a)]||'—',
+    (String(a.descricao||'').trim()||'Sem descrição')+(a.anulada?` (anulada${a.motivo_anulacao?': '+a.motivo_anulacao:''})`:''),
+    a.imagem_url?'Sim':'Não'
+  ]);
+}
+async function gerarRelAdvFunc(k){
+  const x=_advGrupos().find(g=>(g.f.id?'f'+g.f.id:'n'+encodeURIComponent(g.f.nome).replace(/'/g,'%27'))===k); if(!x) return;
+  const r=await _pdfStart('Histórico disciplinar'); if(!r) return;
+  const {doc,tGer}=r;
+  doc.setFontSize(10);
+  doc.text(`${x.f.nome}${x.f.cargo?' · '+x.f.cargo:''}`,14,30);
+  doc.setFontSize(8.5);
+  doc.text(`${x.validas.length} ${x.validas.length===1?'advertência válida':'advertências válidas'}${x.f._ex?' · ex-funcionário':''}`,14,35);
+  _pdfTabela(doc,['Nº','Data','Motivo','Modalidade','Descrição','Doc. assinado'],_advLinhasPdf(x.itens),40);
+  _pdfFim(doc,tGer,'historico-disciplinar-'+(x.f.nome||'').split(' ')[0].toLowerCase()+'.pdf');
+}
+async function gerarRelAdv(){
+  const r=await _pdfStart('Relatório de Advertências'); if(!r) return;
+  const {doc,tGer}=r;
+  const grupos=_advGrupos().filter(x=>advFiltro==='todos'||(advFiltro==='ex')===!!x.f._ex);
+  if(!grupos.length){ tGer&&tGer.remove(); toast('Nenhuma advertência nesta lista.','err'); return; }
+  doc.setFontSize(9);
+  doc.text(advFiltro==='ex'?'Advertências de ex-funcionários':advFiltro==='todos'?'Todas as advertências':'Advertências de funcionários ativos',14,30);
+  const linhas=[];
+  grupos.sort((a,b)=>a.f.nome.localeCompare(b.f.nome)).forEach(x=>_advLinhasPdf(x.itens).forEach(l=>linhas.push([(x.f.nome||'').split(' ').slice(0,2).join(' '),...l.slice(0,5)])));
+  _pdfTabela(doc,['Funcionário','Nº','Data','Motivo','Modalidade','Descrição'],linhas,36);
+  _pdfFim(doc,tGer,'advertencias-'+_fHoje()+'.pdf');
+}
+
 function novaAdvertencia(){
   const lista=funcionarios.filter(f=>f.ativo!==false);
   if(!lista.length){toast('Nenhum funcionário ativo.','info');return;}
@@ -5140,8 +5393,8 @@ function selFuncAdv(id){
 }
 function openModalAdv(func){
   currentAdvFunc=func;
-  document.getElementById('m-adv-sub').textContent='Funcionário: '+func.nome.split(' ')[0];
-  document.getElementById('adv-grau').value='1a';
+  const nAnt=advertencias.filter(a=>String(a.funcionario_id)===String(func.id)&&!a.anulada).length;
+  document.getElementById('m-adv-sub').textContent=func.nome.split(' ')[0]+' · será a '+(nAnt+1)+'ª advertência';
   document.getElementById('adv-modalidade').value='verbal';
   document.getElementById('adv-desc').value='';
   advRemoverImagem();
@@ -5150,7 +5403,7 @@ function openModalAdv(func){
 }
 // O campo de imagem só aparece quando a advertência é escrita
 function advToggleImagem(){
-  const esc=document.getElementById('adv-modalidade').value==='escrita';
+  const esc=['escrita','suspensao'].includes(document.getElementById('adv-modalidade').value);
   document.getElementById('adv-imagem-box').style.display=esc?'block':'none';
 }
 let advImagemFile=null;
@@ -5178,12 +5431,14 @@ async function saveAdv(){
   if(!currentAdvFunc)return;
   const btn=document.getElementById('adv-btn-salvar');
   btn.disabled=true; btn.textContent='Salvando...';
-  const grau=document.getElementById('adv-grau').value;
   const modalidade=document.getElementById('adv-modalidade').value;
+  // Número automático: conta as advertências válidas que a pessoa já tem
+  const nAnt=advertencias.filter(a=>String(a.funcionario_id)===String(currentAdvFunc.id)&&!a.anulada).length;
+  const grau=modalidade==='suspensao'?'suspensao':(nAnt+1)+'a';
   const advId=Date.now();
   let imagem_url=null;
   // Imagem (só advertência escrita): vai para o bucket 'advertencias'
-  if(modalidade==='escrita' && advImagemFile){
+  if((modalidade==='escrita'||modalidade==='suspensao') && advImagemFile){
     const ext=(advImagemFile.name.split('.').pop()||'jpg').toLowerCase();
     const caminho=(empresaAtual||1)+'/adv_'+advId+'.'+ext;
     const {error:upErr}=await sb.storage.from('advertencias').upload(caminho, advImagemFile, {upsert:true});
@@ -5941,22 +6196,6 @@ async function gerarRelAfastamentos(){
 }
 
 // ===== RELATÓRIO: ADVERTÊNCIAS =====
-async function gerarRelAdv(){
-  const r=await _pdfStart('Relatório de Advertências'); if(!r) return;
-  const {doc,tGer}=r;
-  const lista=(typeof advertencias!=='undefined'&&advertencias)?advertencias:[];
-  if(!lista.length){ tGer&&tGer.remove(); toast('Nenhuma advertência registrada ainda.','err'); return; }
-  doc.setFontSize(9); doc.text('Registro de advertências aplicadas',14,30);
-  const linhas=lista.map(a=>[
-    a.data_registro||'—',
-    (a.funcionario_nome||'').split(' ').slice(0,2).join(' '),
-    a.tipo||'—',
-    a.descricao||'—'
-  ]);
-  _pdfTabela(doc,['Data','Funcionário','Tipo','Descrição'],linhas,36);
-  _pdfFim(doc,tGer,'advertencias-'+new Date().toISOString().slice(0,10)+'.pdf');
-}
-
 // ===== RELATÓRIO: EPIs ENTREGUES =====
 async function gerarRelEpis(){
   const r=await _pdfStart('Relatório de Entrega de EPIs'); if(!r) return;
