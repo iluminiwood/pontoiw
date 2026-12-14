@@ -297,25 +297,40 @@ tr:hover td{background:rgba(255,255,255,.02);}
   .news-resumo{font-size:14.5px;}
 }
 
-#toast-wrap{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:calc(100% - 32px);max-width:420px;}
-.toast{
-  display:flex;align-items:center;gap:10px;
-  background:rgba(17,17,20,.97);border:1px solid var(--b1);
-  border-radius:var(--r12);padding:.85rem 1.1rem;
-  box-shadow:0 8px 28px rgba(0,0,0,.35);
-  font-size:13.5px;font-weight:600;color:var(--t1);
-  pointer-events:auto;
-  animation:toastIn .25s ease;
-  width:100%;
-}
-.toast.out{animation:toastOut .2s ease forwards;}
-.toast .ticon{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:800;}
-.toast.ok .ticon{background:rgba(61,214,140,.18);color:var(--g);}
-.toast.err .ticon{background:rgba(248,113,113,.18);color:var(--r);}
-.toast.info .ticon{background:rgba(96,165,250,.18);color:var(--bl);}
-@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-@keyframes toastOut{to{opacity:0;transform:translateY(8px)}}
-body.light .toast{background:rgba(255,255,255,.97);}
+/* ===== Avisos no centro da tela =====
+   ok   → cartão central com fundo escurecido e ✓ desenhado
+   info → pílula central, sem escurecer
+   err  → pílula vermelha com ✕ tremendo */
+#toast-wrap{position:fixed;inset:0;z-index:9999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px}
+.tst-veu{position:fixed;inset:0;background:rgba(10,12,14,.32);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);pointer-events:auto;animation:tstVeuIn .25s ease both}
+.tst-card{position:relative;z-index:1;width:min(300px,calc(100vw - 48px));background:var(--s1);color:var(--t1);border:1px solid var(--b1);border-radius:20px;padding:26px 22px 22px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,.3);pointer-events:auto;overflow:hidden;text-align:center;animation:tstPop .45s cubic-bezier(.2,1.4,.4,1) both}
+.tst-card .tst-circ{width:64px;height:64px;border-radius:99px;background:var(--ad);color:var(--acc);display:flex;align-items:center;justify-content:center;animation:tstCirc .5s .08s cubic-bezier(.2,1.5,.4,1) both}
+.tst-card .tst-msg{font-size:16px;font-weight:600;line-height:1.4}
+.tst-card .tst-barra{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--acc);transform-origin:left;animation:tstBarra var(--tst-dur,2600ms) linear both}
+.tst-trace{stroke-dasharray:24;stroke-dashoffset:24;animation:tstTrace .45s .22s ease-out forwards}
+.tst-pill{position:relative;z-index:1;display:flex;align-items:center;gap:12px;max-width:min(520px,calc(100vw - 32px));background:#15191B;color:#fff;border:1px solid rgba(255,255,255,.08);border-radius:999px;padding:9px 20px 9px 9px;box-shadow:0 16px 40px rgba(0,0,0,.3);pointer-events:auto;animation:tstPill .4s cubic-bezier(.2,1.4,.4,1) both}
+[data-theme="dark"] .tst-pill{background:#262b2e;border-color:rgba(255,255,255,.12)}
+.tst-pill .tst-ico{width:32px;height:32px;flex:none;border-radius:99px;display:flex;align-items:center;justify-content:center;animation:tstGira .45s ease-out both}
+.tst-pill.info .tst-ico{background:#7FA8E6;color:#0F2547}
+.tst-pill.err .tst-ico{background:#F0857B;color:#4A0E09;animation:tstTreme .5s .25s ease-in-out both}
+.tst-pill.err{background:#3A1614;border-color:rgba(240,133,123,.35)}
+.tst-pill .tst-msg{font-size:14px;font-weight:600;line-height:1.35;animation:tstTxt .35s .15s ease-out both}
+.tst-dot{transform-box:fill-box;transform-origin:center;animation:tstDot .3s .3s ease-out both}
+.tst-sai{animation:tstSai .22s ease forwards!important}
+.tst-veu.tst-sai{animation:tstVeuOut .22s ease forwards!important}
+@keyframes tstVeuIn{from{opacity:0}to{opacity:1}}
+@keyframes tstVeuOut{to{opacity:0}}
+@keyframes tstPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+@keyframes tstCirc{from{transform:scale(.5)}to{transform:scale(1)}}
+@keyframes tstTrace{to{stroke-dashoffset:0}}
+@keyframes tstBarra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@keyframes tstPill{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes tstGira{from{transform:rotate(-90deg)}to{transform:rotate(0)}}
+@keyframes tstTreme{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@keyframes tstTxt{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+@keyframes tstDot{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes tstSai{to{opacity:0;transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.tst-card,.tst-pill,.tst-veu,.tst-circ,.tst-ico,.tst-msg,.tst-trace,.tst-dot{animation-duration:.01ms!important;animation-delay:0s!important}.tst-trace{stroke-dashoffset:0}}
 
 /* Grid 2 colunas responsivo — abas gerais */
 .hidden{display:none!important}
@@ -1789,17 +1804,34 @@ function toast(msg,tipo,dur){
   tipo=tipo||'info';
   var wrap=document.getElementById('toast-wrap');
   if(!wrap)return null;
-  var icons={ok:'✓',err:'✕',info:'i'};
-  var el=document.createElement('div');
-  el.className='toast '+tipo;
-  el.innerHTML='<span class="ticon">'+icons[tipo]+'</span><span>'+msg+'</span>';
-  wrap.appendChild(el);
-  if(dur!==0){
-    setTimeout(function(){
-      el.classList.add('out');
-      setTimeout(function(){el.remove();},200);
-    },dur||3500);
+  var svg=function(inner){return '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';};
+  var el, veu=null;
+  if(tipo==='ok'){
+    // Concluído: cartão no centro; só um de cada vez
+    wrap.querySelectorAll('.tst-card,.tst-veu').forEach(function(x){x.remove();});
+    var tempo=dur||2600;
+    veu=document.createElement('div'); veu.className='tst-veu';
+    el=document.createElement('div'); el.className='tst-card'; el.setAttribute('role','status');
+    el.style.setProperty('--tst-dur',tempo+'ms');
+    el.innerHTML='<div class="tst-circ">'+svg('<path class="tst-trace" d="M5 12.5l4.5 4.5L19 7.5"/>').replace('width="20" height="20"','width="34" height="34"')+'</div><div class="tst-msg"></div><div class="tst-barra"></div>';
+    el.querySelector('.tst-msg').innerHTML=msg;
+    wrap.appendChild(veu); wrap.appendChild(el);
+    var fechar=function(){ if(!el.isConnected)return; el.classList.add('tst-sai'); veu.classList.add('tst-sai'); setTimeout(function(){el.remove();veu.remove();},220); };
+    veu.onclick=fechar; el.onclick=fechar;
+    if(dur!==0) setTimeout(fechar,tempo);
+    var _rm=el.remove.bind(el); el.remove=function(){_rm(); veu.remove();};
+    return el;
   }
+  // Informação e erro: pílula no centro
+  el=document.createElement('div'); el.className='tst-pill '+(tipo==='err'?'err':'info');
+  el.setAttribute('role',tipo==='err'?'alert':'status');
+  var ico=tipo==='err'?svg('<path d="M7 7l10 10M17 7L7 17"/>'):svg('<path d="M12 11v6"/><circle class="tst-dot" cx="12" cy="7.2" r="1.4" fill="currentColor" stroke="none"/>');
+  el.innerHTML='<div class="tst-ico">'+ico+'</div><div class="tst-msg"></div>';
+  el.querySelector('.tst-msg').innerHTML=msg;
+  wrap.appendChild(el);
+  var sair=function(){ if(!el.isConnected)return; el.classList.add('tst-sai'); setTimeout(function(){el.remove();},220); };
+  el.onclick=sair;
+  if(dur!==0) setTimeout(sair, dur||(tipo==='err'?4500:3200));
   return el;
 }
 async function abrirTotemDepoisTutorial(){
