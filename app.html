@@ -1995,6 +1995,21 @@ async function carregarJornadas(){
   _jCache={};
 }
 function _hm(m){m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');}
+// Carga semanal (min) da jornada valendo numa data — segue as Configurações
+function cargaSemanalMin(ds){
+  const j=J(ds||hojeISO());
+  if(TIPO_JORNADA==='escala') return (j.min[1]||0)*5; // seg–sáb menos 1 folga = 5 dias
+  return [1,2,3,4,5].reduce((t,d)=>t+(j.min[d]||0),0);
+}
+function cargaSemanalHtml(){
+  const h=hojeISO(), atual=_hm(cargaSemanalMin(h));
+  const prox=(typeof JORNADAS!=='undefined'?JORNADAS:[]).find(x=>x.vigente_desde>h);
+  if(prox){
+    const nova=_hm(cargaSemanalMin(prox.vigente_desde));
+    if(nova!==atual){const[,m,d]=prox.vigente_desde.split('-');return `${atual}<div style="font-size:10px;font-weight:600;color:var(--o);margin-top:2px">${nova} a partir de ${d}/${m}</div>`;}
+  }
+  return atual;
+}
 function textoJornada(j){
   if(TIPO_JORNADA==='escala') return `Escala: seg a sáb ${j.entrada}–${j.saida} (${_hm(j.min[1])} por dia) · 1 folga na semana + domingo · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min${DOMINGO_DOBRO?' · Domingo trabalhado em dobro':''}`;
   const igual=j.saida===j.saidaSex;
@@ -4770,7 +4785,7 @@ async function renderEquipe(c){
         <div class="fstat-l">Valor/hora</div>
         <div class="fstat-v sal-hidden" style="filter:${salariosVisiveis?'none':'blur(5px)'};transition:filter .2s">${vhStr}</div>
       </div>
-      <div class="fstat"><div class="fstat-l">Carga semanal</div><div class="fstat-v">44h</div></div>
+      <div class="fstat"><div class="fstat-l">Carga semanal</div><div class="fstat-v">${cargaSemanalHtml()}</div></div>
     </div>
     <div class="factions">
       <button class="btn-ios" onclick='abrirTimeline("${f.cpf||''}",${f.id},"${f.nome.replace(/"/g,'&quot;')}")'>Linha do tempo</button>
