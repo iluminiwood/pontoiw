@@ -234,10 +234,19 @@ function toMin(hhmm){if(!hhmm)return 0;const[h,m]=hhmm.split(':').map(Number);re
 function fromMin(min){const neg=min<0,abs=Math.abs(min);const h=Math.floor(abs/60),m=abs%60;return (neg?'-':'+')+h+'h'+(m?(m<10?'0':'')+m+'min':'');}
 function fmtData(ds){const d=new Date(ds+'T12:00:00');return ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][d.getDay()]+' '+d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});}
 function isFeriado(ds){return feriados.has(ds);}
-function isDiaUtil(ds){const dw=new Date(ds+'T12:00:00').getDay();return dw>=1&&dw<=5&&!isFeriado(ds);}
+// Escala (empresa que trabalha seg a sáb com 1 folga na semana por pessoa)
+let TIPO_JORNADA='fixa', DOMINGO_DOBRO=false, ESCALA=[], TROCAS=[];
+function isDiaUtil(ds){const dw=new Date(ds+'T12:00:00').getDay();return dw>=1&&dw<=(TIPO_JORNADA==='escala'?6:5)&&!isFeriado(ds);}
+function folgaEscala(ds){
+  if(TIPO_JORNADA!=='escala') return false;
+  if(TROCAS.some(t=>t.data_folga===ds)) return true;
+  if(TROCAS.some(t=>t.data_trabalha===ds)) return false;
+  let f=null; for(const x of ESCALA){ if(x.vigente_desde<=ds) f=x.dia_folga; }
+  return f!=null && new Date(ds+'T12:00:00').getDay()===f;
+}
 // Mudanças de jornada com data de vigência (vêm do servidor, em ordem crescente)
 let JORNADAS=[];
-function _jMin(e,ai,af,s,ss){const alm=toMin(af)-toMin(ai);const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;return {1:sem,2:sem,3:sem,4:sem,5:sex,0:0,6:0};}
+function _jMin(e,ai,af,s,ss){const alm=toMin(af)-toMin(ai);const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;return {1:sem,2:sem,3:sem,4:sem,5:sex,0:0,6:TIPO_JORNADA==='escala'?sem:0};}
 // Jornada válida numa data: {min, entrada, tol}
 function J(ds){
   let j={min:JORNADA,entrada:ENTRADA_PAD,tol:TOL};
@@ -246,7 +255,7 @@ function J(ds){
   }
   return j;
 }
-function jornadaMin(ds){return J(ds).min[new Date(ds+'T12:00:00').getDay()]||0;}
+function jornadaMin(ds){if(folgaEscala(ds))return 0;return J(ds).min[new Date(ds+'T12:00:00').getDay()]||0;}
 function isDiaCompleto(ds){return ds<hojeLocal();}
 function calcTrab(bats){
   const s=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
@@ -260,7 +269,7 @@ function saldoDoDia(ds, bats, cpf){
   const trab=(bats&&bats.length)?calcTrab(bats):0;
   if(cpf&&diasFolgaCompCpf.has(cpf+'_'+ds)){const j=jornadaMin(ds);return {classe:'folga_comp',saldo:-j,trab:0,jornada:j,conta:j>0};}
   if(cpf&&(diasFeriasCpf.has(cpf+'_'+ds)||diasAfastamentoCpf.has(cpf+'_'+ds))){return {classe:'excluido',saldo:0,trab,jornada:0,conta:false};}
-  if(isDiaUtil(ds)){
+  if(isDiaUtil(ds)&&!folgaEscala(ds)){
     const j=jornadaMin(ds);
     const hojeStr=hojeLocal();
     if(!bats||!bats.length)return {classe:'util',saldo:0,trab:0,jornada:j,conta:false,semBatida:true};
@@ -270,7 +279,7 @@ function saldoDoDia(ds, bats, cpf){
     }
     return {classe:'util',saldo:trab-j,trab,jornada:j,conta:true};
   }
-  if(trab>0)return {classe:'folga',saldo:trab,trab,jornada:0,conta:true};
+  if(trab>0){const dobro=DOMINGO_DOBRO&&new Date(ds+'T12:00:00').getDay()===0&&!isFeriado(ds);return {classe:'folga',saldo:dobro?trab*2:trab,trab,jornada:0,conta:true,dobro};}
   return {classe:'folga',saldo:0,trab:0,jornada:0,conta:false,semBatida:true};
 }
 // ===== Login =====
@@ -395,10 +404,13 @@ async function carregarConfig(){
     SAIDA_SEMANA=e.jornada_saida||SAIDA_SEMANA;
     SAIDA_SEX=e.jornada_saida_sexta||SAIDA_SEX;
     if(e.tolerancia_min!=null)TOL=e.tolerancia_min;
+    TIPO_JORNADA=e.tipo_jornada||'fixa'; DOMINGO_DOBRO=!!e.domingo_dobro;
+    ESCALA=(cfg.escala||[]).slice().sort((a,b)=>String(a.vigente_desde).localeCompare(String(b.vigente_desde)));
+    TROCAS=cfg.trocas||[];
     // Monta a jornada em minutos por dia da semana
     const jSemana=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida||'17:30');
     const jSexta=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida_sexta||'16:30');
-    JORNADA={1:jSemana,2:jSemana,3:jSemana,4:jSemana,5:jSexta,0:0,6:0};
+    JORNADA={1:jSemana,2:jSemana,3:jSemana,4:jSemana,5:jSexta,0:0,6:TIPO_JORNADA==='escala'?jSemana:0};
     JORNADAS=(cfg.jornadas||[]).slice().sort((a,b)=>String(a.vigente_desde).localeCompare(String(b.vigente_desde)));
     feriados=new Set((cfg.feriados||[]));
     // Garante a admissão (mesmo que o login não tenha trazido)
@@ -490,6 +502,7 @@ function analisarDia(ds,porDia){
   } else if(diasFeriasCpf.has(k)) o.tipo='ferias';
   else if(diasFolgaCompCpf.has(k)) o.tipo='folga_comp';
   else if(diasAfastamentoCpf.has(k)) o.tipo='afast';
+  else if(folgaEscala(ds)) o.tipo='folga_esc';
   else if(isDiaUtil(ds)&&ds<hoje){o.tipo='falta';o.ehFalta=true;}
   return o; // tipo null = fim de semana/feriado sem batida (não aparece)
 }
@@ -629,7 +642,10 @@ function linhaDia(o,hoje){
   let sub='', dir='';
   if(o.tipo==='trab'){
     sub=`<div class="linha-sub">${o.bats.map(b=>b.hora).join(' · ')}${o.ehAtraso?` <span class="etq atraso">atraso +${o.minAtraso}min</span>`:''}</div>`;
+    if(r.dobro) sub=sub.replace('</div>',' <span class="etq">domingo em dobro</span></div>');
     dir=o.ds>=hoje?'<span style="font-size:12px;color:var(--t3)">hoje</span>':(r.conta?fmtHM(r.saldo):'—');
+  } else if(o.tipo==='folga_esc'){
+    sub='<div class="linha-sub txt" style="color:var(--t2)">Folga</div>'; dir='—';
   } else if(o.tipo==='folga_comp'){
     sub='<div class="linha-sub txt" style="color:#c9a25a">Folga compensatória</div>';
     dir=r.conta?fmtHM(r.saldo):'—';
