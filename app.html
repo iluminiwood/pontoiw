@@ -416,6 +416,39 @@ body.light .toast{background:rgba(255,255,255,.97);}
 }
 .esc-linha{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--s2);border-radius:var(--r8)}
 .esc-sel{width:auto;flex:none;margin:0;padding:8px 10px;font-size:13px;background:var(--s1);color:var(--t1);border:1px solid var(--b1);border-radius:var(--r8);font-family:inherit}
+/* ===== Importar planilha ===== */
+.imp-modal{max-width:940px}
+.imp-chips{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;margin-bottom:14px}
+.imp-chips span{padding:4px 10px;border-radius:99px;background:var(--s2);color:var(--t2)}
+.imp-chips span.on{background:var(--ad);color:var(--acc);font-weight:600}
+.imp-passo{display:flex;gap:14px;align-items:flex-start;background:var(--s2);border-radius:12px;padding:16px;margin-bottom:12px}
+.imp-n{width:28px;height:28px;flex:none;border-radius:99px;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px}
+.imp-cols{display:flex;flex-wrap:wrap;gap:6px;font-size:11px}
+.imp-cols span{padding:3px 8px;border-radius:6px;background:var(--s1);border:1px solid var(--b1)}
+.imp-drop{border:1.5px dashed var(--b2);border-radius:12px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--s1);cursor:pointer;text-align:center}
+.imp-drop.arrastando{border-color:var(--acc);background:var(--ad)}
+.imp-resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.imp-box{background:var(--s2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--t2);display:flex;flex-direction:column;gap:2px}
+.imp-box .mono{font-size:22px;color:var(--t1)}
+.imp-box.ok{background:var(--ad)}.imp-box.ok .mono{color:var(--acc)}
+.imp-box.er{background:var(--rd)}.imp-box.er .mono{color:var(--r)}
+.imp-tabela{border:1px solid var(--b1);border-radius:12px;overflow:hidden;max-height:46vh;overflow-y:auto}
+.imp-row{display:grid;grid-template-columns:24px 1.6fr 1.2fr 1fr 1fr 90px;gap:12px;padding:10px 14px;border-top:1px solid var(--b1);align-items:center;font-size:13px}
+.imp-head{font-size:11px;color:var(--t2);background:var(--s2);border-top:none}
+.imp-row.bad{background:var(--rd)}
+.imp-msg{padding:0 14px 10px 50px;font-size:12px;color:var(--r);background:var(--rd)}
+.imp-pin{display:flex;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--b1);font-size:14px}
+.imp-pin.imp-head{border-top:none}
+@media(max-width:760px){
+  .imp-resumo{grid-template-columns:1fr 1fr}
+  .imp-resumo .imp-box:last-child{grid-column:1/-1}
+  .imp-row{grid-template-columns:20px 1fr auto;gap:4px 10px}
+  .imp-row>div:nth-child(4),.imp-row>div:nth-child(5){display:none}
+  .imp-row>div:nth-child(3){grid-column:2;grid-row:2;font-size:12px;color:var(--t2)}
+  .imp-row>div:nth-child(6){grid-column:3;grid-row:1}
+  .imp-head>div:nth-child(3){display:none}
+  .imp-msg{padding-left:44px}
+}
 .fer-alerta{display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 16px;font-size:14px;margin-bottom:10px;line-height:1.45}
 .fer-alerta.o{background:var(--od);color:var(--t1);border:1px solid rgba(234,88,12,.3)}
 .fer-alerta.o svg{color:var(--o)}
@@ -1345,6 +1378,51 @@ body.light .toast{background:rgba(255,255,255,.97);}
     <div class="mactions">
       <button class="btn-sm" onclick="closeModals()">Cancelar</button>
       <button class="btn" id="advc-btn" onclick="advSalvarCompletar()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IMPORTAR PLANILHA -->
+<div class="moverlay" id="m-importar">
+  <div class="modal imp-modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Importar funcionários pela planilha</div>
+    <div class="imp-chips"><span id="imp-chip1">1. Planilha</span><span id="imp-chip2">2. Conferir</span><span id="imp-chip3">3. Pronto</span></div>
+    <div id="imp-p1">
+      <div class="imp-passo"><div class="imp-n">1</div><div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:14px;font-weight:600">Baixe o modelo e preencha</div>
+        <div style="font-size:13px;color:var(--t2);line-height:1.5">Uma linha por funcionário. A aba "Como preencher" explica cada coluna.</div>
+        <div class="imp-cols"><span>Nome completo *</span><span>CPF *</span><span>Data de admissão *</span><span>Cargo</span><span>Aniversário</span><span>Salário</span><span>PIN</span></div>
+        <div style="font-size:11px;color:var(--t2)">* obrigatória · PIN vazio: o sistema cria</div>
+        <button class="btn-sm" style="width:fit-content;color:var(--acc);border-color:rgba(16,185,129,.4);font-weight:600" onclick="baixarModeloPlanilha()">↓ Baixar modelo (Excel)</button>
+      </div></div>
+      <div class="imp-passo"><div class="imp-n">2</div><div style="flex:1;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:14px;font-weight:600">Envie a planilha preenchida</div>
+        <label id="imp-drop" class="imp-drop" ondragover="event.preventDefault();this.classList.add('arrastando')" ondragleave="this.classList.remove('arrastando')" ondrop="impSoltar(event)">
+          <input type="file" id="imp-arq" accept=".xlsx,.xls,.csv" style="display:none" onchange="impEscolheu(this)">
+          <div style="font-size:22px;color:var(--acc)">⇪</div>
+          <div style="font-size:14px;font-weight:500">Arraste o arquivo aqui ou toque para escolher</div>
+          <div style="font-size:12px;color:var(--t2)">Excel (.xlsx) ou .csv</div>
+        </label>
+      </div></div>
+      <div id="imp-limite" style="font-size:12px;color:var(--t2)"></div>
+    </div>
+    <div id="imp-p2" class="hidden">
+      <div id="imp-resumo" class="imp-resumo"></div>
+      <div id="imp-aviso-limite"></div>
+      <div id="imp-tabela" class="imp-tabela"></div>
+      <div style="font-size:12px;color:var(--t2);margin:10px 0">Corrija as linhas com erro na planilha e envie de novo depois, ou cadastre essas pessoas uma a uma.</div>
+      <div class="mactions"><button class="btn-sm" onclick="impPasso(1)">Voltar</button><button class="btn" id="imp-btn" onclick="impCadastrar()">Cadastrar</button></div>
+    </div>
+    <div id="imp-p3" class="hidden">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0 14px">
+        <div style="width:52px;height:52px;border-radius:99px;background:var(--ad);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:26px">✓</div>
+        <div id="imp-ok-tit" style="font-size:18px;font-weight:600"></div>
+        <div style="font-size:13px;color:var(--t2);text-align:center">Entregue o PIN para cada um. É com ele que batem o ponto.</div>
+      </div>
+      <div id="imp-pins" class="imp-tabela"></div>
+      <div id="imp-fora" style="margin-top:12px"></div>
+      <div class="mactions"><button class="btn-sm" id="imp-pdf" style="color:var(--acc);border-color:rgba(16,185,129,.4);font-weight:600" onclick="impPdfPins()">↓ PDF com os PINs</button><button class="btn" onclick="impConcluir()">Concluir</button></div>
     </div>
   </div>
 </div>
@@ -2338,9 +2416,9 @@ async function renderDash(c){
         <div style="width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.15);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0">1</div>
         <div style="flex:1">
           <div style="font-size:14px;font-weight:700;color:var(--t1)">Cadastre seus funcionários</div>
-          <div style="font-size:12px;color:var(--t2);margin-top:2px">Nome, CPF, cargo e PIN de acesso</div>
+          <div style="font-size:12px;color:var(--t2);margin-top:2px">Um por um, ou todos de uma vez pela planilha</div>
         </div>
-        <button class="btn-sm accent" onclick="goTab('equipe')">Começar</button>
+        <div style="display:flex;flex-direction:column;gap:6px"><button class="btn-sm accent" onclick="abrirImportar()">Importar planilha</button><button class="btn-sm" onclick="goTab('equipe')">Um por um</button></div>
       </div>
       ${METODO_PONTO!=='biometrico'?`<div class="fcard" style="display:flex;align-items:center;gap:14px">
         <div style="width:38px;height:38px;border-radius:50%;background:rgba(16,185,129,.15);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0">2</div>
@@ -4613,7 +4691,7 @@ async function renderEquipe(c){
   </div>`:'';
   c.innerHTML=`
   ${totemBoxHtml}
-  <div class="srow"><h3>Funcionários (${funcionarios.length})</h3><div style="display:flex;gap:8px;align-items:center"><button class="btn-sm" id="btn-toggle-sal" onclick="toggleSalariosGlobal()" title="Mostrar/ocultar salários">${salToggleIcon()}</button><button class="btn-sm accent" onclick="document.getElementById('m-func').classList.add('open')">+ Novo</button></div></div><div class="flist" id="flist" class="fgrid2"></div>`;
+  <div class="srow"><h3>Funcionários (${funcionarios.length})</h3><div style="display:flex;gap:8px;align-items:center"><button class="btn-sm" id="btn-toggle-sal" onclick="toggleSalariosGlobal()" title="Mostrar/ocultar salários">${salToggleIcon()}</button><button class="btn-sm" onclick="abrirImportar()">Importar planilha</button><button class="btn-sm accent" onclick="document.getElementById('m-func').classList.add('open')">+ Novo</button></div></div><div class="flist" id="flist" class="fgrid2"></div>`;
   if(METODO_PONTO!=='biometrico') carregarLinkTotem();
   const nExp=funcionarios.filter(f=>infoExperiencia(f.admissao)).length;
   const expChip=nExp?` <span class="chip a" style="vertical-align:2px">${STAR_SVG} ${nExp} em experiência</span>`:'';
@@ -5662,6 +5740,195 @@ async function saveAdv(){
   closeModals();
   if(currentTab==='adv')renderAdv(document.getElementById('content'));
 }
+// ===== IMPORTAR FUNCIONÁRIOS POR PLANILHA =====
+let _xlsxPronto=null, impLinhas=[], impArquivo='', impCadastrados=[];
+function carregarXLSX(){
+  if(window.XLSX) return Promise.resolve();
+  if(_xlsxPronto) return _xlsxPronto;
+  _xlsxPronto=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=res;s.onerror=()=>{_xlsxPronto=null;rej();};document.head.appendChild(s);});
+  return _xlsxPronto;
+}
+const _IMP_COLS=['Nome completo *','CPF *','Data de admissão *','Cargo','Data de aniversário','Salário','PIN'];
+function _impNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();}
+function _impVagas(){const lim=(PLANOS[PLANO]||PLANOS.free).limite||3;return Math.max(0,lim-funcionarios.filter(f=>f.ativo!==false).length);}
+function abrirImportar(){
+  impLinhas=[]; impArquivo=''; impCadastrados=[];
+  impPasso(1);
+  document.getElementById('m-importar').classList.add('open');
+  carregarXLSX().catch(()=>{});
+}
+function impPasso(n){
+  [1,2,3].forEach(i=>{document.getElementById('imp-p'+i).classList.toggle('hidden',i!==n);document.getElementById('imp-chip'+i).classList.toggle('on',i===n);});
+  if(n===1){
+    const lim=(PLANOS[PLANO]||PLANOS.free).limite||3, v=_impVagas();
+    document.getElementById('imp-limite').innerHTML=`Seu plano permite até <b>${lim} funcionários</b>${v<lim?` (sobram <b>${v}</b> vagas)`:''}. Nada é salvo antes de você conferir.`;
+    document.getElementById('imp-arq').value='';
+  }
+}
+async function baixarModeloPlanilha(){
+  try{await carregarXLSX();}catch(e){toast('Não foi possível gerar a planilha. Verifique a conexão.','err');return;}
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([_IMP_COLS,['Maria da Silva (exemplo, pode apagar)','123.456.789-09','02/03/2025','Vendedora','15/08/1990','2500,00','']]);
+  ws['!cols']=[{wch:34},{wch:16},{wch:18},{wch:18},{wch:18},{wch:12},{wch:8}];
+  XLSX.utils.book_append_sheet(wb,ws,'Funcionários');
+  const ajuda=XLSX.utils.aoa_to_sheet([
+    ['Coluna','Como preencher'],
+    ['Nome completo *','Obrigatório. Nome e sobrenome.'],
+    ['CPF *','Obrigatório. 11 números, com ou sem pontos e traço.'],
+    ['Data de admissão *','Obrigatório. No formato dd/mm/aaaa. O banco de horas e as férias contam a partir dela.'],
+    ['Cargo','Opcional.'],
+    ['Data de aniversário','Opcional. dd/mm/aaaa.'],
+    ['Salário','Opcional. Só números, ex.: 2500,00.'],
+    ['PIN','Opcional. 4 números que o funcionário digita para bater o ponto. Se deixar vazio, o sistema cria um.'],
+    ['',''],
+    ['Dica','Uma linha por funcionário. A linha de exemplo é ignorada automaticamente.']
+  ]);
+  ajuda['!cols']=[{wch:22},{wch:90}];
+  XLSX.utils.book_append_sheet(wb,ajuda,'Como preencher');
+  XLSX.writeFile(wb,'modelo-funcionarios-iw-ponto.xlsx');
+}
+function impSoltar(ev){ev.preventDefault();document.getElementById('imp-drop').classList.remove('arrastando');const f=ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)impLerArquivo(f);}
+function impEscolheu(inp){const f=inp.files&&inp.files[0];if(f)impLerArquivo(f);}
+function _impData(v){
+  if(v==null||v==='') return {vazio:true};
+  let y,m,d;
+  if(v instanceof Date&&!isNaN(v)){y=v.getFullYear();m=v.getMonth()+1;d=v.getDate();}
+  else if(typeof v==='number'){ // número de série do Excel (dias desde 1900); arredonda para o dia certo
+    const dt=new Date(Math.floor(v+0.001-25569)*864e5);y=dt.getUTCFullYear();m=dt.getUTCMonth()+1;d=dt.getUTCDate();}
+  else{
+    const s=String(v).trim();let r;
+    if((r=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/))){d=+r[1];m=+r[2];y=+r[3];if(y<100)y+=y>40?1900:2000;}
+    else if((r=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))){y=+r[1];m=+r[2];d=+r[3];}
+    else return {erro:true};
+  }
+  const t=new Date(y,m-1,d);
+  if(t.getFullYear()!==y||t.getMonth()!==m-1||t.getDate()!==d||y<1900||y>2100) return {erro:true};
+  return {iso:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`};
+}
+function _impCpfValido(c){
+  if(!/^\d{11}$/.test(c)||/^(\d)\1{10}$/.test(c)) return false;
+  for(const t of [9,10]){let s=0;for(let i=0;i<t;i++)s+=+c[i]*(t+1-i);let dv=(s*10)%11;if(dv===10)dv=0;if(dv!==+c[t])return false;}
+  return true;
+}
+function _impCpfFmt(c){return c.length===11?`${c.slice(0,3)}.${c.slice(3,6)}.${c.slice(6,9)}-${c.slice(9)}`:c;}
+async function impLerArquivo(file){
+  try{await carregarXLSX();}catch(e){toast('Não foi possível ler a planilha. Verifique a conexão.','err');return;}
+  impArquivo=file.name;
+  let linhas;
+  try{
+    // .csv: lê como texto puro (senão datas como 02/03 viram formato americano)
+    const ehCsv=/\.csv$/i.test(file.name);
+    const wb=ehCsv?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    linhas=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  }catch(e){toast('Não consegui abrir esse arquivo. Use o modelo em Excel (.xlsx) ou .csv.','err');return;}
+  // Acha o cabeçalho (linha que tem "nome") e o lugar de cada coluna
+  const hi=linhas.findIndex(l=>l.some(c=>_impNorm(c).startsWith('nome')));
+  if(hi<0){toast('Não achei a coluna "Nome completo". Use o modelo da planilha.','err');return;}
+  const cab=linhas[hi].map(_impNorm);
+  const col=k=>cab.findIndex(c=>c.startsWith(k));
+  const C={nome:col('nome'),cpf:col('cpf'),adm:col('data de admiss'),cargo:col('cargo'),aniv:col('data de anivers'),sal:col('salar'),pin:col('pin')};
+  if(C.adm<0) C.adm=col('admiss');
+  if(C.aniv<0) C.aniv=col('anivers');
+  const cpfsExist=new Set([...funcionarios,...(exFuncionarios||[])].map(f=>String(f.cpf||'').replace(/\D/g,'')));
+  const pinsUsados=new Set(funcionarios.filter(f=>f.ativo!==false).map(f=>String(f.pin||'')));
+  const vistosCpf={};
+  impLinhas=[];
+  linhas.slice(hi+1).forEach((l,ix)=>{
+    const g=k=>C[k]>=0?l[C[k]]:'';
+    const nome=String(g('nome')||'').trim();
+    const cpfRaw=String(g('cpf')||'').replace(/\D/g,'');
+    if(!nome&&!cpfRaw&&!String(g('adm')||'').trim()) return; // linha vazia
+    if(/\(exemplo/i.test(nome)) return; // linha de exemplo do modelo
+    const nLinha=hi+ix+2; // número da linha no Excel
+    const erros=[];
+    if(!nome) erros.push('Nome vazio');
+    if(!cpfRaw) erros.push('CPF vazio');
+    else if(!_impCpfValido(cpfRaw)) erros.push('CPF inválido: confira os números');
+    else if(cpfsExist.has(cpfRaw)) erros.push('CPF já cadastrado no sistema');
+    else if(vistosCpf[cpfRaw]) erros.push('CPF repetido na linha '+vistosCpf[cpfRaw]);
+    if(cpfRaw&&!vistosCpf[cpfRaw]) vistosCpf[cpfRaw]=nLinha;
+    const adm=_impData(g('adm'));
+    if(adm.vazio) erros.push('Data de admissão vazia');
+    else if(adm.erro) erros.push('Data de admissão inválida (use dd/mm/aaaa)');
+    const aniv=_impData(g('aniv'));
+    if(aniv.erro) erros.push('Data de aniversário inválida');
+    let salario=0; const sv=g('sal');
+    if(sv!==''&&sv!=null){
+      salario=typeof sv==='number'?sv:parseFloat(String(sv).replace(/[R$\s]/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'));
+      if(isNaN(salario)){erros.push('Salário inválido');salario=0;}
+    }
+    let pin=String(g('pin')||'').replace(/\D/g,''), pinAuto=false;
+    if(pin){
+      if(pin.length!==4) erros.push('PIN precisa ter 4 números');
+      else if(pinsUsados.has(pin)) erros.push('PIN '+pin+' já está em uso');
+    }
+    if(!erros.length){
+      if(!pin){ do{pin=String(Math.floor(1000+Math.random()*9000));}while(pinsUsados.has(pin)); pinAuto=true; }
+      pinsUsados.add(pin);
+    }
+    impLinhas.push({nLinha,nome,cpf:cpfRaw,adm:adm.iso||String(g('adm')||''),admOk:!!adm.iso,cargo:String(g('cargo')||'').trim(),aniv:aniv.iso||null,salario,pin:erros.length?'':pin,pinAuto,erros});
+  });
+  if(!impLinhas.length){toast('A planilha está vazia. Preencha uma linha por funcionário.','err');return;}
+  // Limite do plano: as que passarem ficam de fora
+  let vagas=_impVagas();
+  impLinhas.forEach(r=>{ if(!r.erros.length){ if(vagas>0) vagas--; else r.foraLimite=true; } });
+  impRenderConferir();
+  impPasso(2);
+}
+function impRenderConferir(){
+  const ok=impLinhas.filter(r=>!r.erros.length&&!r.foraLimite), er=impLinhas.filter(r=>r.erros.length), fl=impLinhas.filter(r=>r.foraLimite);
+  document.getElementById('imp-resumo').innerHTML=`
+    <div class="imp-box ok"><div class="mono">${ok.length}</div><div>prontos para cadastrar</div></div>
+    <div class="imp-box er"><div class="mono">${er.length}</div><div>com erro (ficam de fora)</div></div>
+    <div class="imp-box"><div style="font-size:14px;font-weight:500;word-break:break-all">${_escHtml(impArquivo)}</div><div>${impLinhas.length} ${impLinhas.length===1?'linha lida':'linhas lidas'} · <span class="ini-link" onclick="impPasso(1)">trocar arquivo</span></div></div>`;
+  const lim=(PLANOS[PLANO]||PLANOS.free).limite||3;
+  document.getElementById('imp-aviso-limite').innerHTML=fl.length?`<div class="fer-box o">Seu plano permite ${lim} funcionários. ${fl.length} ${fl.length>1?'pessoas ficaram':'pessoa ficou'} de fora por limite do plano.</div>`:'';
+  document.getElementById('imp-tabela').innerHTML=`<div class="imp-row imp-head"><div></div><div>Nome</div><div>CPF</div><div>Admissão</div><div>Cargo</div><div>PIN</div></div>`+impLinhas.map(r=>{
+    const bad=r.erros.length||r.foraLimite;
+    const msg=r.erros.length?r.erros.join(' · '):(r.foraLimite?'Acima do limite do plano':'');
+    return `<div class="imp-row${bad?' bad':''}">
+      <div style="font-weight:700;color:${bad?'var(--r)':'var(--acc)'}">${bad?'!':'✓'}</div>
+      <div style="font-weight:500">${r.nome?_escHtml(r.nome):'<i style="color:var(--r)">vazio</i>'}</div>
+      <div class="mono">${_escHtml(_impCpfFmt(r.cpf))}</div>
+      <div class="mono">${r.admOk?_fBR(r.adm):_escHtml(r.adm||'—')}</div>
+      <div style="color:var(--t2)">${_escHtml(r.cargo||'—')}</div>
+      <div><span class="mono">${(!r.foraLimite&&r.pin)||'—'}</span>${r.pinAuto&&!r.foraLimite?' <span style="font-size:10px;color:var(--t2)">gerado</span>':''}</div>
+    </div>${msg?`<div class="imp-msg">Linha ${r.nLinha}: ${_escHtml(msg)}</div>`:''}`;
+  }).join('');
+  const b=document.getElementById('imp-btn');
+  b.disabled=!ok.length; b.textContent=ok.length?`Cadastrar ${ok.length} ${ok.length===1?'funcionário':'funcionários'}`:'Nada para cadastrar';
+}
+async function impCadastrar(){
+  const ok=impLinhas.filter(r=>!r.erros.length&&!r.foraLimite); if(!ok.length) return;
+  const b=document.getElementById('imp-btn'); b.disabled=true; b.textContent='Cadastrando...';
+  const base=Date.now(), agora=new Date().toISOString();
+  const regs=ok.map((r,i)=>({id:base+i,nome:r.nome,cargo:r.cargo||'',pin:r.pin,cpf:r.cpf,carga:9,ativo:true,salario:r.salario||0,admissao:r.adm,aniversario:r.aniv,atualizado_em:agora}));
+  const{error}=await sb.from('iw_funcionarios').insert(regs);
+  if(error){
+    b.disabled=false; impRenderConferir();
+    if((error.message||'').includes('LIMITE_PLANO')) toast('O limite de funcionários do seu plano foi atingido. Nada foi salvo.','err');
+    else toast('Não foi possível cadastrar: '+(error.message||'erro')+'. Nada foi salvo.','err');
+    return;
+  }
+  impCadastrados=ok;
+  const fora=impLinhas.length-ok.length;
+  document.getElementById('imp-ok-tit').textContent=`${ok.length} ${ok.length===1?'funcionário cadastrado':'funcionários cadastrados'}`;
+  document.getElementById('imp-pins').innerHTML=`<div class="imp-pin imp-head"><span>Funcionário</span><span>PIN</span></div>`+ok.map(r=>`<div class="imp-pin"><span>${_escHtml(r.nome)}</span><span class="mono" style="font-size:16px;letter-spacing:.15em">${r.pin}</span></div>`).join('');
+  document.getElementById('imp-fora').innerHTML=fora?`<div class="fer-box o">${fora} ${fora>1?'linhas ficaram':'linha ficou'} de fora. ${fora>1?'Elas não foram salvas':'Ela não foi salva'}.</div>`:'';
+  document.getElementById('imp-pdf').classList.toggle('hidden',!temAcesso('relatorios'));
+  impPasso(3);
+  await loadBase();
+}
+async function impPdfPins(){
+  const r=await _pdfStart('PINs para bater o ponto'); if(!r) return;
+  const {doc,tGer}=r;
+  doc.setFontSize(9); doc.text('Entregue a cada funcionário o seu PIN. É com ele que se bate o ponto.',14,30);
+  _pdfTabela(doc,['Funcionário','CPF','PIN'],impCadastrados.map(x=>[x.nome,_impCpfFmt(x.cpf),x.pin]),36);
+  _pdfFim(doc,tGer,'pins-funcionarios.pdf');
+}
+function impConcluir(){ closeModals(); goTab(currentTab==='dash'?'equipe':currentTab); }
+
 async function saveFunc(){
   const _planoAtual=PLANOS[PLANO]||PLANOS.free;
   const limite=_planoAtual.limite||3;
