@@ -236,6 +236,8 @@ function fmtData(ds){const d=new Date(ds+'T12:00:00');return ['Dom','Seg','Ter',
 function isFeriado(ds){return feriados.has(ds);}
 // Escala (empresa que trabalha seg a sáb com 1 folga na semana por pessoa)
 let TIPO_JORNADA='fixa', DOMINGO_DOBRO=false, ESCALA=[], TROCAS=[];
+let INICIO_CONTROLE=null; // antes desse dia nada conta (empresa ainda não usava o sistema)
+function inicioColab(){const a=colab&&colab.admissao;return (INICIO_CONTROLE&&(!a||INICIO_CONTROLE>a))?INICIO_CONTROLE:a;}
 function isDiaUtil(ds){const dw=new Date(ds+'T12:00:00').getDay();return dw>=1&&dw<=(TIPO_JORNADA==='escala'?6:5)&&!isFeriado(ds);}
 function folgaEscala(ds){
   if(TIPO_JORNADA!=='escala') return false;
@@ -266,6 +268,7 @@ function calcTrab(bats){
   return t;
 }
 function saldoDoDia(ds, bats, cpf){
+  if(INICIO_CONTROLE&&ds<INICIO_CONTROLE) return {classe:'excluido',saldo:0,trab:0,jornada:0,conta:false,antesInicio:true};
   const trab=(bats&&bats.length)?calcTrab(bats):0;
   if(cpf&&diasFolgaCompCpf.has(cpf+'_'+ds)){const j=jornadaMin(ds);return {classe:'folga_comp',saldo:-j,trab:0,jornada:j,conta:j>0};}
   if(cpf&&(diasFeriasCpf.has(cpf+'_'+ds)||diasAfastamentoCpf.has(cpf+'_'+ds))){return {classe:'excluido',saldo:0,trab,jornada:0,conta:false};}
@@ -405,6 +408,7 @@ async function carregarConfig(){
     SAIDA_SEX=e.jornada_saida_sexta||SAIDA_SEX;
     if(e.tolerancia_min!=null)TOL=e.tolerancia_min;
     TIPO_JORNADA=e.tipo_jornada||'fixa'; DOMINGO_DOBRO=!!e.domingo_dobro;
+    INICIO_CONTROLE=e.inicio_controle?String(e.inicio_controle).slice(0,10):null;
     ESCALA=(cfg.escala||[]).slice().sort((a,b)=>String(a.vigente_desde).localeCompare(String(b.vigente_desde)));
     TROCAS=cfg.trocas||[];
     // Monta a jornada em minutos por dia da semana
@@ -467,7 +471,7 @@ function dataBR(ds){if(!ds)return '';const[a,m,d]=ds.split('-');return d+'/'+m+'
 function fmtHM(min){const neg=min<0,abs=Math.abs(min);return (neg?'−':'+')+Math.floor(abs/60)+'h'+String(abs%60).padStart(2,'0');}
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 // O portal só mostra a partir de 01/01 do ano atual, ou da admissão se for depois
-function pisoVisao(){let p=new Date().getFullYear()+'-01-01';if(colab.admissao&&colab.admissao>p)p=colab.admissao;return p;}
+function pisoVisao(){let p=new Date().getFullYear()+'-01-01';const i=inicioColab();if(i&&i>p)p=i;return p;}
 
 // ===== Batidas (com cache para não buscar duas vezes) =====
 let cacheBat={ini:null,fim:null,porDia:{}};
@@ -499,7 +503,8 @@ function analisarDia(ds,porDia){
     const ent=bats.find(b=>b.tipo==='ENTRADA');
     const jd=J(ds);
     if(ent&&toMin(ent.hora)<=toMin('10:00')&&toMin(ent.hora)-toMin(jd.entrada)>jd.tol){o.ehAtraso=true;o.minAtraso=toMin(ent.hora)-toMin(jd.entrada);}
-  } else if(diasFeriasCpf.has(k)) o.tipo='ferias';
+  } else if(r.antesInicio) o.tipo=null;
+  else if(diasFeriasCpf.has(k)) o.tipo='ferias';
   else if(diasFolgaCompCpf.has(k)) o.tipo='folga_comp';
   else if(diasAfastamentoCpf.has(k)) o.tipo='afast';
   else if(folgaEscala(ds)) o.tipo='folga_esc';
@@ -526,8 +531,9 @@ async function renderSaldo(){
   let ultimo=null;
   acertosPortal.forEach(a=>{const f=normalizarData(a.periodo_fim);if(f&&(!ultimo||f>ultimo.fim))ultimo={fim:f,pag:normalizarData(a.data_pagamento)};});
   let ini=ultimo?maisUmDia(ultimo.fim):new Date().getFullYear()+'-01-01';
-  const porAdmissao=!!(colab.admissao&&colab.admissao>ini);
-  if(porAdmissao) ini=colab.admissao;
+  const _ini=inicioColab();
+  const porAdmissao=!!(_ini&&_ini>ini);
+  if(porAdmissao) ini=_ini;
   const hoje=hojeLocal();
   const porDia=await batidasPorDia(ini,hoje);
   if(!colab) return;
@@ -538,7 +544,7 @@ async function renderSaldo(){
     if(r.classe==='folga_comp') folgas+=r.saldo; else extras+=r.saldo;
   }
   const total=extras+folgas;
-  let nota=porAdmissao?`Contando desde a sua admissão, em ${dataBR(ini)}.`:`Contando desde ${dataBR(ini)}.`;
+  let nota=porAdmissao?(_ini===INICIO_CONTROLE?`Contando desde ${dataBR(ini)}, quando a empresa começou a usar o ponto.`:`Contando desde a sua admissão, em ${dataBR(ini)}.`):`Contando desde ${dataBR(ini)}.`;
   if(ultimo&&!porAdmissao) nota+=` As horas até ${dataBR(ultimo.fim)} já foram acertadas${ultimo.pag?' em '+dataBR(ultimo.pag):''}.`;
   box.innerHTML=`<div class="banco">
     <div>

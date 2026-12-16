@@ -1209,6 +1209,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
       <div class="field" style="flex:1" id="cfg-saida-sex-box"><label>Saída (Sexta)</label><input type="time" id="cfg-saida-sex"></div>
     </div>
     <div class="field"><label>Tolerância de atraso (minutos)</label><input type="number" id="cfg-tolerancia" min="0" max="60"></div>
+    <div class="field"><label>Início do uso do sistema</label><input type="date" id="cfg-inicio-controle">
+      <div style="font-size:11px;color:var(--t2);margin-top:4px">Dias antes dessa data não contam: nem falta, nem saldo. Deixe vazio para contar desde a admissão.</div></div>
     <div class="field"><label>Como a empresa trabalha</label>
       <select id="cfg-tipo-jornada" onchange="cfgTipoJornadaMudou()">
         <option value="fixa">Jornada fixa (segunda a sexta, igual para todos)</option>
@@ -1251,7 +1253,13 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="mhandle"></div>
     <div class="mtitle">Escala da equipe</div>
     <div class="msub">Domingo é folga para todos. Escolha o outro dia de folga de cada funcionário.</div>
-    <div class="field"><label>Vale a partir de</label><input type="date" id="esc-vigencia" onchange="escRenderGrade()"></div>
+    <div class="field"><label>O que você quer fazer?</label>
+      <select id="esc-modo" onchange="escModoMudou()">
+        <option value="corrigir">Corrigir a escala (estava errada — vale desde o início)</option>
+        <option value="mudar">Mudar a escala a partir de uma data (os dias antes não mudam)</option>
+      </select>
+    </div>
+    <div class="field hidden" id="esc-vig-box"><label>Vale a partir de</label><input type="date" id="esc-vigencia" onchange="escRenderGrade()"></div>
     <div id="esc-grade" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
     <button class="btn" id="esc-btn" style="width:100%" onclick="salvarEscala()">Salvar escala</button>
     <div style="border-top:1px solid var(--b1);margin:18px 0 12px"></div>
@@ -1497,6 +1505,9 @@ function hojeISO(){return new Date().toISOString().split('T')[0];}
 // TIPO_JORNADA 'escala': seg a sáb com o mesmo horário, domingo de folga
 //   e +1 dia de folga por funcionária (iw_escala, com vigência), com trocas na semana (iw_escala_trocas).
 let TIPO_JORNADA='fixa', DOMINGO_DOBRO=false, LIMITE_SEMANAL_MIN=null;
+// Início do controle: dia em que a empresa começou a usar o sistema. Antes dele nada conta (nem falta).
+let INICIO_CONTROLE=null;
+function _inicioF(adm){ return (INICIO_CONTROLE && (!adm || INICIO_CONTROLE>adm)) ? INICIO_CONTROLE : adm; }
 let ESCALA=[], ESCALA_TROCAS=[];
 const _DIAS_NOME=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const _DIAS_CURTO=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
@@ -1505,7 +1516,7 @@ async function carregarEscala(){
   if(TIPO_JORNADA!=='escala') return;
   try{
     const[{data:e,error:e1},{data:t,error:e2}]=await Promise.all([
-      sb.from('iw_escala').select('*').eq('empresa_id',empresaAtual).eq('ativo',true).order('vigente_desde',{ascending:true}),
+      sb.from('iw_escala').select('*').eq('empresa_id',empresaAtual).eq('ativo',true).order('vigente_desde',{ascending:true}).order('id',{ascending:true}),
       sb.from('iw_escala_trocas').select('*').eq('empresa_id',empresaAtual).eq('ativo',true)
     ]);
     ESCALA=e1?[]:(e||[]); ESCALA_TROCAS=e2?[]:(t||[]);
@@ -1613,6 +1624,7 @@ function aplicarConfigEmpresa(cfg){
   if(cfg.tipo_jornada) TIPO_JORNADA=cfg.tipo_jornada;
   if(cfg.domingo_dobro!=null) DOMINGO_DOBRO=!!cfg.domingo_dobro;
   if('limite_semanal_min' in cfg) LIMITE_SEMANAL_MIN=cfg.limite_semanal_min||null;
+  if('inicio_controle' in cfg) INICIO_CONTROLE=cfg.inicio_controle?String(cfg.inicio_controle).slice(0,10):null;
   empresaNome=cfg.nome||'';
   // Plano — verifica se expirou
   if(cfg.plano){
@@ -1697,6 +1709,9 @@ function calcTrab(bats){
 //  - Dia útil (seg-sex e não feriado): saldo = trabalhado - jornada.
 //  - Folga (fim de semana ou feriado) trabalhada: credita TUDO como positivo.
 function saldoDoDia(ds, bats, cpf){
+  if(INICIO_CONTROLE && ds < INICIO_CONTROLE){
+    return {classe:'excluido', saldo:0, trab:0, jornada:0, conta:false, antesInicio:true};
+  }
   const trab = (bats && bats.length) ? calcTrab(bats) : 0;
   // Desligamento: dias APÓS a data de desligamento não contam (nem falta nem saldo).
   // O dia do desligamento e anteriores contam normal (trabalhou até lá).
@@ -1866,6 +1881,7 @@ function abrirConfigEmpresa(){
   document.getElementById('cfg-modalidade').value=MODALIDADE_HORAS;
   document.getElementById('cfg-metodo-ponto').value=METODO_PONTO;
   document.getElementById('cfg-tipo-jornada').value=TIPO_JORNADA;
+  document.getElementById('cfg-inicio-controle').value=INICIO_CONTROLE||'';
   document.getElementById('cfg-domingo-dobro').checked=DOMINGO_DOBRO;
   document.getElementById('cfg-limite-semanal').value=LIMITE_SEMANAL_MIN?String(LIMITE_SEMANAL_MIN/60):'';
   cfgTipoJornadaMudou();
@@ -1911,7 +1927,9 @@ function abrirEscala(){
   if(TIPO_JORNADA!=='escala'){toast('Salve as configurações com "Escala" antes de montar a escala.','info');return;}
   const amanha=_fAdd(_fHoje(),1);
   document.getElementById('esc-vigencia').value=amanha;
-  escRenderGrade();
+  // Sem escala ainda: o primeiro cadastro é "a partir de"; depois o padrão é corrigir
+  document.getElementById('esc-modo').value=ESCALA.length?'corrigir':'mudar';
+  escModoMudou();
   escRenderTrocas();
   const sel=document.getElementById('esc-troca-func');
   sel.innerHTML=funcionarios.map(f=>`<option value="${_escHtml(f.cpf)}">${_escHtml(f.nome)}</option>`).join('');
@@ -1919,8 +1937,14 @@ function abrirEscala(){
   document.getElementById('esc-troca-para').value='';
   document.getElementById('m-escala').classList.add('open');
 }
+function escModoMudou(){
+  const corr=document.getElementById('esc-modo').value==='corrigir';
+  document.getElementById('esc-vig-box').classList.toggle('hidden',corr);
+  escRenderGrade();
+}
+function _escCorrigir(){const m=document.getElementById('esc-modo');return !!(m&&m.value==='corrigir');}
 function escRenderGrade(){
-  const vig=document.getElementById('esc-vigencia').value||_fAdd(_fHoje(),1);
+  const vig=_escCorrigir()?_fHoje():(document.getElementById('esc-vigencia').value||_fAdd(_fHoje(),1));
   const el=document.getElementById('esc-grade');
   if(!funcionarios.length){el.innerHTML='<div style="font-size:13px;color:var(--t2)">Cadastre os funcionários primeiro.</div>';return;}
   el.innerHTML=funcionarios.map(f=>{
@@ -1932,7 +1956,8 @@ function escRenderGrade(){
   }).join('');
 }
 async function salvarEscala(){
-  const vig=document.getElementById('esc-vigencia').value;
+  const corrigir=_escCorrigir();
+  const vig=corrigir?_fHoje():document.getElementById('esc-vigencia').value;
   if(!vig){toast('Escolha a data em que a escala começa a valer.','err');return;}
   const mud=[];
   document.querySelectorAll('#esc-grade .esc-sel').forEach(s=>{
@@ -1941,12 +1966,40 @@ async function salvarEscala(){
   });
   if(!mud.length){toast('Nenhuma mudança na escala.','info');return;}
   const txt=mud.map(m=>{const f=funcionarios.find(x=>x.cpf===m.cpf);return `${f?f.nome.split(' ')[0]:m.cpf}: folga ${_DIAS_NOME[m.dia].toLowerCase()}`;}).join('\n');
-  if(!confirm(`Salvar a escala a partir de ${fmtData(vig)}?\n\n${txt}\n\nOs dias anteriores continuam com a escala antiga.`))return;
+  // Corrigir: a escala nova vale desde a primeira data da pessoa (ou do início do controle)
+  if(corrigir){
+    for(const m of mud){
+      const datas=ESCALA.filter(x=>x.cpf===m.cpf).map(x=>x.vigente_desde).sort();
+      m.desde=datas[0]||INICIO_CONTROLE||_fHoje();
+    }
+  }
+  const msg=corrigir
+    ?`Corrigir a escala?\n\n${txt}\n\nVale desde o início: os dias já passados são recalculados com a folga certa.`
+    :`Salvar a escala a partir de ${fmtData(vig)}?\n\n${txt}\n\nOs dias anteriores continuam com a escala antiga.`;
+  if(!confirm(msg))return;
   const btn=document.getElementById('esc-btn'); btn.disabled=true;
+  if(corrigir){
+    // Desativa (não apaga) toda a escala ativa da pessoa e grava a certa desde o início
+    for(const m of mud){
+      const{error:e1}=await sb.from('iw_escala').update({ativo:false}).eq('empresa_id',empresaAtual).eq('cpf',m.cpf).eq('ativo',true);
+      if(e1){btn.disabled=false;toast('Erro ao corrigir a escala: '+e1.message,'err');return;}
+    }
+    const{error}=await sb.from('iw_escala').insert(mud.map(m=>({empresa_id:empresaAtual,funcionario_id:m.id,cpf:m.cpf,dia_folga:m.dia,vigente_desde:m.desde})));
+    btn.disabled=false;
+    if(error){toast('Erro ao salvar a escala: '+error.message,'err');return;}
+    await carregarEscala();
+    escRenderGrade();
+    toast('Escala corrigida.','ok');
+    goTab(currentTab);
+    return;
+  }
   // Se já havia escala marcada para essa mesma data, ela é desativada (não apagada) e substituída
   for(const m of mud){
     const ant=ESCALA.filter(x=>x.cpf===m.cpf&&x.vigente_desde===vig);
-    for(const a of ant) await sb.from('iw_escala').update({ativo:false}).eq('id',a.id);
+    for(const a of ant){
+      const{error:e1}=await sb.from('iw_escala').update({ativo:false}).eq('id',a.id);
+      if(e1){btn.disabled=false;toast('Erro ao salvar a escala: '+e1.message,'err');return;}
+    }
   }
   const{error}=await sb.from('iw_escala').insert(mud.map(m=>({empresa_id:empresaAtual,funcionario_id:m.id,cpf:m.cpf,dia_folga:m.dia,vigente_desde:vig})));
   btn.disabled=false;
@@ -1954,6 +2007,7 @@ async function salvarEscala(){
   await carregarEscala();
   escRenderGrade();
   toast('Escala salva.','ok');
+  goTab(currentTab);
 }
 function escRenderTrocas(){
   const el=document.getElementById('esc-trocas');
@@ -1976,6 +2030,7 @@ async function registrarTroca(){
   if(error){toast('Erro: '+error.message,'err');return;}
   await carregarEscala();
   escRenderTrocas();
+  goTab(currentTab);
   document.getElementById('esc-troca-de').value=''; document.getElementById('esc-troca-para').value='';
   toast('Troca registrada.','ok');
 }
@@ -2115,7 +2170,8 @@ async function salvarConfigEmpresa(){
     metodo_ponto:document.getElementById('cfg-metodo-ponto').value||'ambos',
     tipo_jornada:document.getElementById('cfg-tipo-jornada').value||'fixa',
     domingo_dobro:document.getElementById('cfg-domingo-dobro').checked,
-    limite_semanal_min:Math.round((parseFloat(document.getElementById('cfg-limite-semanal').value)||0)*60)||null
+    limite_semanal_min:Math.round((parseFloat(document.getElementById('cfg-limite-semanal').value)||0)*60)||null,
+    inicio_controle:document.getElementById('cfg-inicio-controle').value||null
   };
   // Na escala o horário é o mesmo de segunda a sábado
   if(cfg.tipo_jornada==='escala') cfg.jornada_saida_sexta=cfg.jornada_saida;
@@ -2821,7 +2877,7 @@ function calcSaldoRegs(regs, corteMap){
     mapa[r.cpf][r.data_local].push({hora:r.data_hora_local?.slice(11,16)||'00:00',tipo:r.tipo});
   });
   let total=0;
-  const admissaoMap={};funcionarios.forEach(f=>{admissaoMap[f.cpf]=f.admissao||'2026-02-01';});
+  const admissaoMap={};funcionarios.forEach(f=>{admissaoMap[f.cpf]=_inicioF(f.admissao||'2026-02-01');});
   Object.entries(mapa).forEach(([cpf,dias])=>{
     const adm=admissaoMap[cpf]||'2026-02-01';
     Object.entries(dias).forEach(([data,bats])=>{
@@ -2951,7 +3007,7 @@ async function reloadBatidas(){
     if(!Object.keys(pf.dias).length)return;
 
     const hojeStr=new Date().toISOString().split('T')[0];
-    const admF=f.admissao||ini;
+    const admF=_inicioF(f.admissao||ini);
     const iniIter = ini>admF ? ini : admF;
     const semanas={};
     const addDiaSem=(data,bats)=>{
@@ -3960,7 +4016,7 @@ async function reloadBanco(){
 
   funcionarios.forEach((f,fi)=>{
     const pf=porCpf[f.cpf]||{dias:{}};
-    const admF=f.admissao||'2026-02-01';
+    const admF=_inicioF(f.admissao||'2026-02-01');
     let iniAdm=ini<admF?admF:ini;
     // Respeita a data de corte do último acerto: dias já quitados não são percorridos
     // (senão virariam "faltas fantasma" por terem as batidas removidas pelo corte)
@@ -6069,7 +6125,7 @@ async function reloadAtrasos(){
     const ocorrencias=[];
     // Início seguro: admissão cadastrada > primeira batida > início do período.
     // NUNCA um default fixo (senão conta falta antes da pessoa existir na empresa).
-    const admF=f.admissao||primeiraBatida[f.cpf]||ini;
+    const admF=_inicioF(f.admissao||primeiraBatida[f.cpf]||ini);
     const dIni=new Date((ini<admF?admF:ini)+'T12:00:00'),dFim=new Date(fim+'T12:00:00');
     const hoje=new Date().toISOString().split('T')[0];
     for(let dia=new Date(dIni);dia<=dFim;dia.setDate(dia.getDate()+1)){
@@ -6333,7 +6389,7 @@ async function gerarEspelhoPonto(cpfDireto, perDireto, simples){
     // Percorre TODOS os dias do período (não só os com batida), desde a admissão, sem passar de hoje.
     // Assim férias, folgas compensadas e afastamentos aparecem etiquetados — relatório completo p/ conferência.
     const hojeStr=new Date().toISOString().split('T')[0];
-    const admF=f.admissao||ini;
+    const admF=_inicioF(f.admissao||ini);
     let iniIter=(ini<admF?admF:ini);
     let fimIter=(fim>hojeStr?hojeStr:fim);
     // No modo simples (ex-funcionário): mostra só da PRIMEIRA à ÚLTIMA batida real,
