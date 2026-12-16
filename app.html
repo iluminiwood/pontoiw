@@ -3004,11 +3004,12 @@ async function reloadBatidas(){
   cpfsExib.forEach(cpf=>{
     const f=fmap[cpf];if(!f)return;
     const pf=porCpf[cpf]||{nome:f.nome,dias:{}};
-    if(!Object.keys(pf.dias).length)return;
-
     const hojeStr=new Date().toISOString().split('T')[0];
     const admF=_inicioF(f.admissao||ini);
     const iniIter = ini>admF ? ini : admF;
+    // Sem nenhuma batida no período: ainda mostra o card (para dar pra lançar pelo "+"),
+    // desde que já tenha algum dia passado para conferir
+    if(!Object.keys(pf.dias).length && iniIter>=hojeStr) return;
     const semanas={};
     const addDiaSem=(data,bats)=>{
       const sem=getSemana(data);
