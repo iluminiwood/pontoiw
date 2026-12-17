@@ -604,6 +604,18 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .onboard-item.done .onboard-check{background:var(--em);border-color:var(--em);}
 .onboard-item.done .onboard-check svg{display:block;}
 .onboard-check svg{display:none;width:10px;height:10px;stroke:#fff;}
+
+/* ===== Almoço revezado ===== */
+.alm-wrap{display:flex;flex-direction:column;gap:8px}
+.alm-hd,.alm-row{display:grid;gap:6px;align-items:center}
+.alm-hd{font-size:11px;color:var(--t2);font-weight:600}
+.alm-hd span{text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alm-dia{font-size:13px;font-weight:600}
+.alm-in{height:34px;border-radius:8px;border:1px solid var(--b1);background:var(--s1);color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 4px;width:100%;box-sizing:border-box;text-align:center}
+.alm-folga{height:34px;border-radius:8px;background:var(--s2);color:var(--t3);font-size:11px;display:flex;align-items:center;justify-content:center}
+.alm-bar{position:relative;height:22px;border-radius:6px;background:var(--s2);margin-top:4px}
+.alm-bar i{position:absolute;height:5px;border-radius:3px}
+.alm-cob{font-size:11px;margin-top:3px;text-align:right}
 </style>
 <div id="login">
   <div class="login-wrap">
@@ -1207,6 +1219,7 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="frow-2col" style="display:flex;gap:10px">
       <div class="field" style="flex:1"><label id="cfg-saida-lbl">Saída (Seg–Qui)</label><input type="time" id="cfg-saida"></div>
       <div class="field" style="flex:1" id="cfg-saida-sex-box"><label>Saída (Sexta)</label><input type="time" id="cfg-saida-sex"></div>
+      <div class="field hidden" style="flex:1" id="cfg-saida-sab-box"><label>Saída (Sábado)</label><input type="time" id="cfg-saida-sab"></div>
     </div>
     <div class="field"><label>Tolerância de atraso (minutos)</label><input type="number" id="cfg-tolerancia" min="0" max="60"></div>
     <div class="field"><label>Início do uso do sistema</label><input type="date" id="cfg-inicio-controle">
@@ -1262,6 +1275,11 @@ tr:hover td{background:rgba(255,255,255,.02);}
     <div class="field hidden" id="esc-vig-box"><label>Vale a partir de</label><input type="date" id="esc-vigencia" onchange="escRenderGrade()"></div>
     <div id="esc-grade" style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px"></div>
     <button class="btn" id="esc-btn" style="width:100%" onclick="salvarEscala()">Salvar escala</button>
+    <div style="border-top:1px solid var(--b1);margin:18px 0 12px"></div>
+    <div style="font-size:14px;font-weight:600;margin-bottom:4px">Almoço revezado</div>
+    <div style="font-size:12px;color:var(--t2);margin-bottom:10px">Horário de almoço de cada uma, de segunda a sexta, para a loja nunca ficar vazia. Sábado é livre. Não muda o saldo: é só para organizar.</div>
+    <div id="alm-grade" style="margin-bottom:10px"></div>
+    <button class="btn-sm" id="alm-btn" style="width:100%" onclick="salvarAlmoco()">Salvar almoço</button>
     <div style="border-top:1px solid var(--b1);margin:18px 0 12px"></div>
     <div style="font-size:14px;font-weight:600;margin-bottom:4px">Trocar folga numa semana</div>
     <div style="font-size:12px;color:var(--t2);margin-bottom:10px">Só dentro da mesma semana (segunda a domingo). A folga fixa volta na semana seguinte.</div>
@@ -1319,7 +1337,8 @@ tr:hover td{background:rgba(255,255,255,.02);}
     </div>
     <div class="frow-2col" style="display:flex;gap:10px">
       <div class="field" style="flex:1"><label>Saída (Seg–Qui)</label><input type="time" id="nj-saida" oninput="atualizarResumoNovaJornada()"></div>
-      <div class="field" style="flex:1"><label>Saída (Sexta)</label><input type="time" id="nj-saida-sex" oninput="atualizarResumoNovaJornada()"></div>
+      <div class="field" style="flex:1" id="nj-saida-sex-box"><label>Saída (Sexta)</label><input type="time" id="nj-saida-sex" oninput="atualizarResumoNovaJornada()"></div>
+      <div class="field hidden" style="flex:1" id="nj-saida-sab-box"><label>Saída (Sábado)</label><input type="time" id="nj-saida-sab" oninput="atualizarResumoNovaJornada()"></div>
     </div>
     <div class="field"><label>Tolerância de atraso (minutos)</label><input type="number" id="nj-tol" min="0" max="60" oninput="atualizarResumoNovaJornada()"></div>
     <div id="nj-resumo" style="font-size:12px;color:var(--t2);background:var(--s2);border-radius:10px;padding:10px 12px;margin-bottom:12px"></div>
@@ -1477,24 +1496,26 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const COLORS=['#10b981','#3dd68c','#60a5fa','#f87171','#fb923c','#c084fc','#34d399'];
 let JORNADA={1:540,2:540,3:540,4:540,5:480}; // Seg-Qui 9h, Sex 8h (será recalculado pela config da empresa)
 let ENTRADA_PAD='07:00', SAIDA_SEMANA='17:30', SAIDA_SEX='16:30', TOL=5;
+let SAIDA_SAB=null; // escala: saída do sábado (null = igual aos outros dias)
 let ALMOCO_INI='12:00', ALMOCO_FIM='13:30';
 // Mudanças de jornada com data de vigência (tabela iw_jornadas), em ordem crescente.
 // Antes da primeira mudança vale a jornada da configuração da empresa.
 let JORNADAS=[];
 let _jCache={};
-function _montaJ(e,ai,af,s,ss,tol){
+function _montaJ(e,ai,af,s,ss,tol,ssab){
   const alm=toMin(af)-toMin(ai);
   const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;
   const min={1:sem,2:sem,3:sem,4:sem,5:sex};
-  if(typeof TIPO_JORNADA!=='undefined'&&TIPO_JORNADA==='escala') min[6]=sem; // escala: sábado também é dia de trabalho
-  return {entrada:e,almocoIni:ai,almocoFim:af,saida:s,saidaSex:ss,tol:tol,min};
+  const sab=ssab||s;
+  if(typeof TIPO_JORNADA!=='undefined'&&TIPO_JORNADA==='escala') min[6]=toMin(sab)-toMin(e)-alm; // escala: sábado também é dia de trabalho
+  return {entrada:e,almocoIni:ai,almocoFim:af,saida:s,saidaSex:ss,saidaSab:sab,tol:tol,min};
 }
 // Jornada válida numa data (YYYY-MM-DD)
 function J(ds){
   if(_jCache[ds]) return _jCache[ds];
-  let j=_montaJ(ENTRADA_PAD,ALMOCO_INI,ALMOCO_FIM,SAIDA_SEMANA,SAIDA_SEX,TOL);
+  let j=_montaJ(ENTRADA_PAD,ALMOCO_INI,ALMOCO_FIM,SAIDA_SEMANA,SAIDA_SEX,TOL,SAIDA_SAB);
   for(const x of JORNADAS){
-    if(x.vigente_desde<=ds) j=_montaJ(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta,(x.tolerancia_min!=null?x.tolerancia_min:TOL));
+    if(x.vigente_desde<=ds) j=_montaJ(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta,(x.tolerancia_min!=null?x.tolerancia_min:TOL),x.saida_sabado||null);
   }
   _jCache[ds]=j;
   return j;
@@ -1508,12 +1529,16 @@ let TIPO_JORNADA='fixa', DOMINGO_DOBRO=false, LIMITE_SEMANAL_MIN=null;
 // Início do controle: dia em que a empresa começou a usar o sistema. Antes dele nada conta (nem falta).
 let INICIO_CONTROLE=null;
 function _inicioF(adm){ return (INICIO_CONTROLE && (!adm || INICIO_CONTROLE>adm)) ? INICIO_CONTROLE : adm; }
-let ESCALA=[], ESCALA_TROCAS=[];
+let ESCALA=[], ESCALA_TROCAS=[], ALMOCO=[]; // ALMOCO: horário de almoço revezado (seg–sex), só informativo
 const _DIAS_NOME=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 const _DIAS_CURTO=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 async function carregarEscala(){
-  ESCALA=[]; ESCALA_TROCAS=[];
+  ESCALA=[]; ESCALA_TROCAS=[]; ALMOCO=[];
   if(TIPO_JORNADA!=='escala') return;
+  try{
+    const{data:al,error:e3}=await sb.from('iw_escala_almoco').select('*').eq('empresa_id',empresaAtual).eq('ativo',true);
+    ALMOCO=e3?[]:(al||[]);
+  }catch(x){ALMOCO=[];}
   try{
     const[{data:e,error:e1},{data:t,error:e2}]=await Promise.all([
       sb.from('iw_escala').select('*').eq('empresa_id',empresaAtual).eq('ativo',true).order('vigente_desde',{ascending:true}).order('id',{ascending:true}),
@@ -1521,6 +1546,14 @@ async function carregarEscala(){
     ]);
     ESCALA=e1?[]:(e||[]); ESCALA_TROCAS=e2?[]:(t||[]);
   }catch(x){ESCALA=[];ESCALA_TROCAS=[];}
+}
+// Almoço previsto da pessoa num dia (seg–sex). Sábado é livre. Retorna {ini,fim} ou null.
+function almocoPrevisto(cpf,ds){
+  const dow=new Date(ds+'T12:00:00').getDay();
+  const x=ALMOCO.find(a=>a.cpf===cpf&&a.dia_semana===dow);
+  if(!x) return null;
+  const j=J(ds), dur=toMin(j.almocoFim)-toMin(j.almocoIni);
+  return {ini:x.inicio, fim:fromMinHHMM(toMin(x.inicio)+dur)};
 }
 // Dia de folga fixo da pessoa valendo numa data (1..6) ou null
 function diaFolgaFixo(cpf,ds){
@@ -1618,6 +1651,7 @@ function aplicarConfigEmpresa(cfg){
   ALMOCO_FIM=cfg.jornada_almoco_fim||ALMOCO_FIM;
   SAIDA_SEMANA=cfg.jornada_saida||SAIDA_SEMANA;
   SAIDA_SEX=cfg.jornada_saida_sexta||SAIDA_SEX;
+  if('jornada_saida_sabado' in cfg) SAIDA_SAB=cfg.jornada_saida_sabado||null;
   TOL=(cfg.tolerancia_min!=null)?cfg.tolerancia_min:TOL;
   MODALIDADE_HORAS=cfg.modalidade_horas||MODALIDADE_HORAS;
   METODO_PONTO=cfg.metodo_ponto||METODO_PONTO;
@@ -1691,7 +1725,7 @@ function isDiaCompleto(ds, bats){
   const sorted=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
   return true; // dia anterior com qualquer registro: conta o que tiver
 }
-function saidaPadrao(ds){const j=J(ds);return new Date(ds+'T12:00:00').getDay()===5?j.saidaSex:j.saida;}
+function saidaPadrao(ds){const j=J(ds),d=new Date(ds+'T12:00:00').getDay();return d===5?j.saidaSex:d===6?j.saidaSab:j.saida;}
 
 function calcTrab(bats){
   const s=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
@@ -1877,6 +1911,7 @@ function abrirConfigEmpresa(){
   document.getElementById('cfg-almoco-fim').value=ALMOCO_FIM;
   document.getElementById('cfg-saida').value=SAIDA_SEMANA;
   document.getElementById('cfg-saida-sex').value=SAIDA_SEX;
+  document.getElementById('cfg-saida-sab').value=SAIDA_SAB||SAIDA_SEMANA;
   document.getElementById('cfg-tolerancia').value=TOL;
   document.getElementById('cfg-modalidade').value=MODALIDADE_HORAS;
   document.getElementById('cfg-metodo-ponto').value=METODO_PONTO;
@@ -1920,9 +1955,70 @@ function cfgTipoJornadaMudou(){
   const esc=document.getElementById('cfg-tipo-jornada').value==='escala';
   document.getElementById('cfg-escala-box').classList.toggle('hidden',!esc);
   document.getElementById('cfg-saida-sex-box').classList.toggle('hidden',esc);
-  document.getElementById('cfg-saida-lbl').textContent=esc?'Saída':'Saída (Seg–Qui)';
+  document.getElementById('cfg-saida-sab-box').classList.toggle('hidden',!esc);
+  document.getElementById('cfg-saida-lbl').textContent=esc?'Saída (Seg–Sex)':'Saída (Seg–Qui)';
 }
 // ===== Modal da escala da equipe =====
+// ===== Almoço revezado (grade no modal da escala) =====
+const _ALM_CORES=['#1F9D6B','#3B7DD8','#C77B12','#9B4DCA','#D9488B','#2AA5B5','#7A8B2C','#B5543A'];
+const _ALM_DIAS=[[1,'Seg'],[2,'Ter'],[3,'Qua'],[4,'Qui'],[5,'Sex']];
+function _almDur(){const j=J(_fHoje());return toMin(j.almocoFim)-toMin(j.almocoIni);}
+function escRenderAlmoco(){
+  const el=document.getElementById('alm-grade'); if(!el) return;
+  const fs=funcionarios.filter(f=>f.cpf);
+  if(!fs.length){el.innerHTML='<div style="font-size:12px;color:var(--t2)">Cadastre a equipe primeiro.</div>';return;}
+  const hoje=_fHoje(), cols=`38px repeat(${fs.length},1fr)`;
+  // data de referência de cada dia da semana (desta semana) para saber a folga fixa
+  const base=new Date(hoje+'T12:00:00'); const seg=new Date(base); seg.setDate(base.getDate()-((base.getDay()+6)%7));
+  const dataDoDia=d=>{const x=new Date(seg);x.setDate(seg.getDate()+d-1);return x.toISOString().slice(0,10);};
+  let h=`<div class="alm-wrap"><div class="alm-hd" style="grid-template-columns:${cols}"><span></span>${fs.map((f,i)=>`<span style="color:${_ALM_CORES[i%8]}">${_escHtml(f.nome.split(' ')[0])}</span>`).join('')}</div>`;
+  for(const[d,nm]of _ALM_DIAS){
+    const ref=dataDoDia(d);
+    h+=`<div><div class="alm-row" style="grid-template-columns:${cols}"><div class="alm-dia">${nm}</div>`;
+    fs.forEach((f,i)=>{
+      const folga=diaFolgaFixo(f.cpf,ref)===d;
+      const x=ALMOCO.find(a=>a.cpf===f.cpf&&a.dia_semana===d);
+      h+=folga?`<div class="alm-folga">Folga</div>`
+        :`<input type="time" class="alm-in" data-cpf="${_escHtml(f.cpf)}" data-fid="${f.id}" data-dia="${d}" data-cor="${_ALM_CORES[i%8]}" value="${x?x.inicio:''}" oninput="escAlmCobertura(${d})">`;
+    });
+    h+=`</div><div class="alm-bar" id="alm-bar-${d}"></div><div class="alm-cob" id="alm-cob-${d}"></div></div>`;
+  }
+  h+='</div>';
+  el.innerHTML=h;
+  _ALM_DIAS.forEach(([d])=>escAlmCobertura(d));
+}
+function escAlmCobertura(d){
+  const ins=[...document.querySelectorAll(`.alm-in[data-dia="${d}"]`)];
+  const bar=document.getElementById('alm-bar-'+d), cob=document.getElementById('alm-cob-'+d);
+  if(!bar) return;
+  const dur=_almDur(), T0=toMin('10:30'), T1=toMin('15:30'), W=T1-T0;
+  const comHora=ins.filter(i=>i.value);
+  bar.innerHTML=comHora.map((i,k)=>{const a=toMin(i.value);const l=Math.max(0,(a-T0)/W*100), w=Math.min(100-l,dur/W*100);
+    return `<i style="left:${l}%;width:${w}%;top:${2+(k%4)*5}px;background:${i.dataset.cor}"></i>`;}).join('');
+  if(!comHora.length){cob.innerHTML='<span style="color:var(--t3)">sem horário marcado</span>';return;}
+  // menor número de pessoas na loja durante os almoços
+  const pres=ins.length; let min=pres;
+  for(let t=T0;t<T1;t+=5){const fora=comHora.filter(i=>{const a=toMin(i.value);return t>=a&&t<a+dur;}).length;min=Math.min(min,pres-fora);}
+  cob.innerHTML=min<=0?'<span style="color:var(--r);font-weight:600">⚠ loja fica vazia em algum horário</span>'
+    :min===1?`<span style="color:var(--o);font-weight:600">mín. 1 na loja</span>`
+    :`<span style="color:var(--g);font-weight:600">✓ mín. ${min} na loja</span>`;
+}
+async function salvarAlmoco(){
+  const ins=[...document.querySelectorAll('.alm-in')];
+  const novos=ins.filter(i=>i.value).map(i=>({empresa_id:empresaAtual,funcionario_id:Number(i.dataset.fid),cpf:i.dataset.cpf,dia_semana:Number(i.dataset.dia),inicio:i.value.slice(0,5)}));
+  const btn=document.getElementById('alm-btn'); btn.disabled=true;
+  const{error:e1}=await sb.from('iw_escala_almoco').update({ativo:false}).eq('empresa_id',empresaAtual).eq('ativo',true);
+  if(e1){btn.disabled=false;toast('Erro ao salvar o almoço: '+e1.message,'err');return;}
+  if(novos.length){
+    const{error}=await sb.from('iw_escala_almoco').insert(novos);
+    if(error){btn.disabled=false;toast('Erro ao salvar o almoço: '+error.message,'err');return;}
+  }
+  btn.disabled=false;
+  await carregarEscala();
+  escRenderAlmoco();
+  toast('Almoço salvo.','ok');
+  if(currentTab==='dash') goTab('dash');
+}
 function abrirEscala(){
   if(TIPO_JORNADA!=='escala'){toast('Salve as configurações com "Escala" antes de montar a escala.','info');return;}
   const amanha=_fAdd(_fHoje(),1);
@@ -1930,6 +2026,7 @@ function abrirEscala(){
   // Sem escala ainda: o primeiro cadastro é "a partir de"; depois o padrão é corrigir
   document.getElementById('esc-modo').value=ESCALA.length?'corrigir':'mudar';
   escModoMudou();
+  escRenderAlmoco();
   escRenderTrocas();
   const sel=document.getElementById('esc-troca-func');
   sel.innerHTML=funcionarios.map(f=>`<option value="${_escHtml(f.cpf)}">${_escHtml(f.nome)}</option>`).join('');
@@ -1989,6 +2086,7 @@ async function salvarEscala(){
     if(error){toast('Erro ao salvar a escala: '+error.message,'err');return;}
     await carregarEscala();
     escRenderGrade();
+    escRenderAlmoco();
     toast('Escala corrigida.','ok');
     goTab(currentTab);
     return;
@@ -2006,6 +2104,7 @@ async function salvarEscala(){
   if(error){toast('Erro ao salvar a escala: '+error.message,'err');return;}
   await carregarEscala();
   escRenderGrade();
+  escRenderAlmoco();
   toast('Escala salva.','ok');
   goTab(currentTab);
 }
@@ -2053,7 +2152,7 @@ function _hm(m){m=Math.round(m);return Math.floor(m/60)+'h'+(m%60?String(m%60).p
 // Carga semanal (min) da jornada valendo numa data — segue as Configurações
 function cargaSemanalMin(ds){
   const j=J(ds||hojeISO());
-  if(TIPO_JORNADA==='escala') return (j.min[1]||0)*5; // seg–sáb menos 1 folga = 5 dias
+  if(TIPO_JORNADA==='escala') return (j.min[1]||0)*4+(j.min[6]||0); // seg–sáb menos 1 folga (normalmente num dia de semana)
   return [1,2,3,4,5].reduce((t,d)=>t+(j.min[d]||0),0);
 }
 function cargaSemanalHtml(){
@@ -2066,7 +2165,7 @@ function cargaSemanalHtml(){
   return atual;
 }
 function textoJornada(j){
-  if(TIPO_JORNADA==='escala') return `Escala: seg a sáb ${j.entrada}–${j.saida} (${_hm(j.min[1])} por dia) · 1 folga na semana + domingo · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min${DOMINGO_DOBRO?' · Domingo trabalhado em dobro':''}`;
+  if(TIPO_JORNADA==='escala') return `Escala: seg a sáb ${j.entrada}–${j.saida} (${_hm(j.min[1])} por dia)${j.saidaSab&&j.saidaSab!==j.saida?` · sáb até ${j.saidaSab} (${_hm(j.min[6])})`:''} · 1 folga na semana + domingo · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min${DOMINGO_DOBRO?' · Domingo trabalhado em dobro':''}`;
   const igual=j.saida===j.saidaSex;
   const sem=j.min[1], sex=j.min[5];
   if(igual) return `Seg–Sex: ${j.entrada}–${j.saida} (${_hm(sem)}) · Almoço: ${j.almocoIni}–${j.almocoFim} · Tolerância: ${j.tol} min`;
@@ -2105,6 +2204,10 @@ function abrirNovaJornada(){
   document.getElementById('nj-alm-fim').value=j.almocoFim;
   document.getElementById('nj-saida').value=j.saida;
   document.getElementById('nj-saida-sex').value=j.saidaSex;
+  document.getElementById('nj-saida-sab').value=j.saidaSab||j.saida;
+  const _esc=TIPO_JORNADA==='escala';
+  document.getElementById('nj-saida-sex-box').classList.toggle('hidden',_esc);
+  document.getElementById('nj-saida-sab-box').classList.toggle('hidden',!_esc);
   document.getElementById('nj-tol').value=j.tol;
   atualizarResumoNovaJornada();
   document.getElementById('m-nova-jornada').classList.add('open');
@@ -2113,9 +2216,10 @@ function atualizarResumoNovaJornada(){
   const v=id=>document.getElementById(id).value;
   const el=document.getElementById('nj-resumo');
   if(!v('nj-entrada')||!v('nj-alm-ini')||!v('nj-alm-fim')||!v('nj-saida')||!v('nj-saida-sex')){el.textContent='';return;}
-  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),v('nj-saida-sex'),parseInt(v('nj-tol'))||0);
-  const semana=j.min[1]*4+j.min[5];
-  el.innerHTML=`Seg–Qui: <b>${_hm(j.min[1])}</b> por dia · Sexta: <b>${_hm(j.min[5])}</b> · Total: <b>${_hm(semana)} por semana</b>`;
+  const _e=TIPO_JORNADA==='escala';
+  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),_e?v('nj-saida'):v('nj-saida-sex'),parseInt(v('nj-tol'))||0,_e?(v('nj-saida-sab')||null):null);
+  const semana=_e?j.min[1]*4+(j.min[6]||0):j.min[1]*4+j.min[5];
+  el.innerHTML=_e?`Seg–Sex: <b>${_hm(j.min[1])}</b> por dia · Sábado: <b>${_hm(j.min[6]||0)}</b> · Total: <b>${_hm(semana)} por semana</b> (com 1 folga)`:`Seg–Qui: <b>${_hm(j.min[1])}</b> por dia · Sexta: <b>${_hm(j.min[5])}</b> · Total: <b>${_hm(semana)} por semana</b>`;
 }
 async function salvarNovaJornada(){
   const v=id=>document.getElementById(id).value;
@@ -2124,14 +2228,16 @@ async function salvarNovaJornada(){
   if(data<=hojeISO()){toast('A nova jornada precisa começar numa data futura. Dias passados não mudam.','err');return;}
   if(JORNADAS.some(x=>x.vigente_desde===data)){toast('Já existe uma mudança agendada para essa data.','err');return;}
   for(const id of ['nj-entrada','nj-alm-ini','nj-alm-fim','nj-saida','nj-saida-sex']) if(!v(id)){toast('Preencha todos os horários.','err');return;}
-  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),v('nj-saida-sex'),parseInt(v('nj-tol'))||0);
+  const _e=TIPO_JORNADA==='escala';
+  const j=_montaJ(v('nj-entrada'),v('nj-alm-ini'),v('nj-alm-fim'),v('nj-saida'),_e?v('nj-saida'):v('nj-saida-sex'),parseInt(v('nj-tol'))||0,_e?(v('nj-saida-sab')||null):null);
   if(j.min[1]<=0||j.min[5]<=0){toast('Os horários não fecham: confira entrada, almoço e saída.','err');return;}
-  const semana=j.min[1]*4+j.min[5];
-  if(!confirm(`Agendar nova jornada a partir de ${fmtData(data)}?\n\n${_hm(j.min[1])} de seg a qui, ${_hm(j.min[5])} na sexta (${_hm(semana)} por semana).\n\nOs dias anteriores continuam com a jornada atual.`))return;
+  const semana=_e?j.min[1]*4+(j.min[6]||0):j.min[1]*4+j.min[5];
+  if(!confirm(`Agendar nova jornada a partir de ${fmtData(data)}?\n\n${_e?`${_hm(j.min[1])} de seg a sex, ${_hm(j.min[6]||0)} no sábado`:`${_hm(j.min[1])} de seg a qui, ${_hm(j.min[5])} na sexta`} (${_hm(semana)} por semana).\n\nOs dias anteriores continuam com a jornada atual.`))return;
   const{error}=await sb.from('iw_jornadas').insert({
     empresa_id:empresaAtual, vigente_desde:data,
     entrada:v('nj-entrada'), almoco_ini:v('nj-alm-ini'), almoco_fim:v('nj-alm-fim'),
-    saida:v('nj-saida'), saida_sexta:v('nj-saida-sex'),
+    saida:v('nj-saida'), saida_sexta:_e?v('nj-saida'):v('nj-saida-sex'),
+    saida_sabado:(_e&&v('nj-saida-sab')&&v('nj-saida-sab')!==v('nj-saida'))?v('nj-saida-sab'):null,
     tolerancia_min:parseInt(v('nj-tol'))||0
   });
   if(error){toast('Erro ao agendar: '+error.message,'err');return;}
@@ -2174,7 +2280,8 @@ async function salvarConfigEmpresa(){
     inicio_controle:document.getElementById('cfg-inicio-controle').value||null
   };
   // Na escala o horário é o mesmo de segunda a sábado
-  if(cfg.tipo_jornada==='escala') cfg.jornada_saida_sexta=cfg.jornada_saida;
+  if(cfg.tipo_jornada==='escala'){ cfg.jornada_saida_sexta=cfg.jornada_saida; const sab=document.getElementById('cfg-saida-sab').value; cfg.jornada_saida_sabado=(sab&&sab!==cfg.jornada_saida)?sab:null; }
+  else cfg.jornada_saida_sabado=null;
   const{error}=await sb.from('empresas').update(cfg).eq('id',empresaAtual);
   if(error){toast('Erro ao salvar: '+error.message,'err');return;}
   aplicarConfigEmpresa(cfg);
@@ -2634,7 +2741,16 @@ async function renderDash(c){
       const at=ent?toMin(ent.hora)-toMin(jh.entrada):0;
       const atrasou=ent&&toMin(ent.hora)<=toMin('10:00')&&at>jh.tol;
       if(atrasou) nomesAtraso.push(f.nome.split(' ')[0]);
-      if(ult.tipo==='ENTRADA'){ cor='var(--g)'; txt=`No trabalho desde <span class="mono">${ent?ent.hora:ult.hora}</span>`; }
+      const prev=almocoPrevisto(f.cpf,hoje);
+      const noAlmoco=ult.tipo==='SAIDA'&&bats.length===2&&agoraMin<toMin(saidaPadrao(hoje))-30;
+      if(ult.tipo==='ENTRADA'){
+        cor='var(--g)'; txt=`No trabalho desde <span class="mono">${ent?ent.hora:ult.hora}</span>`;
+        if(prev&&bats.length===1&&agoraMin<toMin(prev.fim)) txt+=` · almoço <span class="mono">${prev.ini}</span>`;
+      } else if(noAlmoco){
+        const volta=fromMinHHMM(toMin(ult.hora)+(toMin(jh.almocoFim)-toMin(jh.almocoIni)));
+        cor='var(--o)'; txt=`<span style="color:var(--o)">No almoço até <span class="mono">${volta}</span></span>`;
+        if(prev&&Math.abs(toMin(ult.hora)-toMin(prev.ini))>10) txt+=` <span style="color:var(--t3)">(previsto ${prev.ini})</span> <span style="font-size:10px;padding:2px 7px;border-radius:999px;background:var(--s2);color:var(--t2)">trocou o horário</span>`;
+      }
       else { cor='var(--t3)'; txt=`Saiu às <span class="mono">${ult.hora}</span>`; }
       if(atrasou) txt+=` · <span style="color:var(--o)">+${at} min</span>`;
     } else if(diasFeriasCpf.has(k)){ cor='var(--pu)'; txt='De férias'; justificado=true; }
@@ -3158,7 +3274,7 @@ function montarSlotsBatida(data,bats,cpf,nome){
   const hoje=new Date().toISOString().split('T')[0];
   const agoraMin=new Date().getHours()*60+new Date().getMinutes();
   const jd=J(data);
-  const saidaSug=dow===5?jd.saidaSex:jd.saida;
+  const saidaSug=dow===5?jd.saidaSex:dow===6?jd.saidaSab:jd.saida;
   const janelas=[
     {ini:fromMinHHMM(toMin(jd.entrada)-60),fim:fromMinHHMM(toMin(jd.entrada)+180),sugestao:jd.entrada},
     {ini:fromMinHHMM(toMin(jd.almocoIni)-60),fim:fromMinHHMM(toMin(jd.almocoIni)+60),sugestao:jd.almocoIni},
@@ -4624,7 +4740,7 @@ function lancarDiaInteiro(){
   // Pré-preenche com o padrão da empresa. Sexta usa a saída de sexta.
   const dow=new Date(data+'T12:00:00').getDay();
   const jd=J(data);
-  const saidaPad=(dow===5)?jd.saidaSex:jd.saida;
+  const saidaPad=(dow===5)?jd.saidaSex:(dow===6)?jd.saidaSab:jd.saida;
   document.getElementById('di-ent').value=jd.entrada;
   document.getElementById('di-alm-sai').value=jd.almocoIni;
   document.getElementById('di-alm-volta').value=jd.almocoFim;

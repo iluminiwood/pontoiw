@@ -179,6 +179,7 @@
     <div class="aba" data-aba="avisos" onclick="mudarAba('avisos')">Avisos <span class="ponto-vermelho hidden" id="avisos-dot"></span></div>
   </div>
   <div class="wrap" id="aba-ponto">
+    <div id="p-almoco"></div>
     <div id="p-exp"></div>
     <div id="p-saldo"><div class="loading">Calculando seu banco de horas...</div></div>
     <div class="hist-head">
@@ -215,7 +216,7 @@ let feriados=new Set();
 
 // Jornada da empresa (preenchida do servidor)
 let JORNADA={1:540,2:540,3:540,4:540,5:480,0:0,6:0};
-let TOL=5, ENTRADA_PAD='07:00', SAIDA_SEMANA='17:30', SAIDA_SEX='16:30';
+let TOL=5, ENTRADA_PAD='07:00', SAIDA_SEMANA='17:30', SAIDA_SEX='16:30', SAIDA_SAB=null, ALMOCO=[], ALM_DUR=70;
 
 // ===== Funções de cálculo (mesmas do app, pra o saldo bater) =====
 function normalizarData(v){
@@ -248,12 +249,12 @@ function folgaEscala(ds){
 }
 // Mudanças de jornada com data de vigência (vêm do servidor, em ordem crescente)
 let JORNADAS=[];
-function _jMin(e,ai,af,s,ss){const alm=toMin(af)-toMin(ai);const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm;return {1:sem,2:sem,3:sem,4:sem,5:sex,0:0,6:TIPO_JORNADA==='escala'?sem:0};}
+function _jMin(e,ai,af,s,ss,ssab){const alm=toMin(af)-toMin(ai);const sem=toMin(s)-toMin(e)-alm, sex=toMin(ss)-toMin(e)-alm, sab=toMin(ssab||s)-toMin(e)-alm;return {1:sem,2:sem,3:sem,4:sem,5:sex,0:0,6:TIPO_JORNADA==='escala'?sab:0};}
 // Jornada válida numa data: {min, entrada, tol}
 function J(ds){
   let j={min:JORNADA,entrada:ENTRADA_PAD,tol:TOL};
   for(const x of JORNADAS){
-    if(x.vigente_desde<=ds) j={min:_jMin(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta),entrada:x.entrada,tol:(x.tolerancia_min!=null?x.tolerancia_min:TOL)};
+    if(x.vigente_desde<=ds) j={min:_jMin(x.entrada,x.almoco_ini,x.almoco_fim,x.saida,x.saida_sexta,x.saida_sabado||SAIDA_SAB),entrada:x.entrada,tol:(x.tolerancia_min!=null?x.tolerancia_min:TOL)};
   }
   return j;
 }
@@ -406,6 +407,9 @@ async function carregarConfig(){
     ENTRADA_PAD=e.jornada_entrada||ENTRADA_PAD;
     SAIDA_SEMANA=e.jornada_saida||SAIDA_SEMANA;
     SAIDA_SEX=e.jornada_saida_sexta||SAIDA_SEX;
+    SAIDA_SAB=e.jornada_saida_sabado||null;
+    ALMOCO=cfg.almoco||[];
+    ALM_DUR=diffMin(e.jornada_almoco_ini||'12:00',e.jornada_almoco_fim||'13:10')||70;
     if(e.tolerancia_min!=null)TOL=e.tolerancia_min;
     TIPO_JORNADA=e.tipo_jornada||'fixa'; DOMINGO_DOBRO=!!e.domingo_dobro;
     INICIO_CONTROLE=e.inicio_controle?String(e.inicio_controle).slice(0,10):null;
@@ -414,7 +418,8 @@ async function carregarConfig(){
     // Monta a jornada em minutos por dia da semana
     const jSemana=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida||'17:30');
     const jSexta=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',e.jornada_saida_sexta||'16:30');
-    JORNADA={1:jSemana,2:jSemana,3:jSemana,4:jSemana,5:jSexta,0:0,6:TIPO_JORNADA==='escala'?jSemana:0};
+    const jSab=diffMin(e.jornada_entrada||'07:00',e.jornada_almoco_ini||'12:00')+diffMin(e.jornada_almoco_fim||'13:30',SAIDA_SAB||e.jornada_saida||'17:30');
+    JORNADA={1:jSemana,2:jSemana,3:jSemana,4:jSemana,5:jSexta,0:0,6:TIPO_JORNADA==='escala'?jSab:0};
     JORNADAS=(cfg.jornadas||[]).slice().sort((a,b)=>String(a.vigente_desde).localeCompare(String(b.vigente_desde)));
     feriados=new Set((cfg.feriados||[]));
     // Garante a admissão (mesmo que o login não tenha trazido)
@@ -439,6 +444,16 @@ async function carregarConfig(){
 function diffMin(h1,h2){return toMin(h2)-toMin(h1);}
 
 // Card de período de experiência (motivacional)
+// Almoço revezado: mostra o horário de hoje (seg–sex). Sábado é livre; folga não mostra.
+function cardAlmoco(){
+  const h=hojeLocal(), dow=new Date(h+'T12:00:00').getDay();
+  if(!ALMOCO.length||dow<1||dow>5||folgaEscala(h)) return '';
+  const x=ALMOCO.find(a=>a.dia_semana===dow); if(!x) return '';
+  const fim=String(Math.floor((toMin(x.inicio)+ALM_DUR)/60)).padStart(2,'0')+':'+String((toMin(x.inicio)+ALM_DUR)%60).padStart(2,'0');
+  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--s1,#fff);border:1px solid var(--b1,#DDE1DD);border-radius:14px;padding:12px 16px;margin-bottom:12px">
+    <div style="font-size:14px">Seu almoço hoje: <b style="font-family:'IBM Plex Mono',monospace">${x.inicio} – ${fim}</b></div>
+    <div style="font-size:18px">🍽️</div></div>`;
+}
 function cardExperiencia(){
   if(!colab.admissao) return '';
   const adm=new Date(colab.admissao+'T12:00:00');
@@ -519,6 +534,7 @@ async function carregarDados(){
   acertosPortal=(ac.data?.ok?ac.data.acertos:[])||[];
   if(!colab) return;
   advsPortal=(ad.data?.ok?ad.data.advertencias:[])||[];
+  document.getElementById('p-almoco').innerHTML=cardAlmoco();
   document.getElementById('p-exp').innerHTML=cardExperiencia();
   montarSeletor();
   await renderSaldo();
