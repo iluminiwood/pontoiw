@@ -613,8 +613,9 @@ tr:hover td{background:rgba(255,255,255,.02);}
 .alm-dia{font-size:13px;font-weight:600}
 .alm-in{height:34px;border-radius:8px;border:1px solid var(--b1);background:var(--s1);color:var(--t1);font-family:'IBM Plex Mono',monospace;font-size:12px;padding:0 4px;width:100%;box-sizing:border-box;text-align:center}
 .alm-folga{height:34px;border-radius:8px;background:var(--s2);color:var(--t3);font-size:11px;display:flex;align-items:center;justify-content:center}
-.alm-bar{position:relative;height:22px;border-radius:6px;background:var(--s2);margin-top:4px}
-.alm-bar i{position:absolute;height:5px;border-radius:3px}
+.alm-bar{display:grid;gap:6px;margin-top:6px}
+.alm-bar i{height:20px;border-radius:6px;font-style:normal;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.alm-bar b{height:20px}
 .alm-cob{font-size:11px;margin-top:3px;text-align:right}
 
 /* Modais largos (Configurações e Escala): abrem esticando */
@@ -2003,10 +2004,17 @@ function escAlmCobertura(d){
   const ins=[...document.querySelectorAll(`.alm-in[data-dia="${d}"]`)];
   const bar=document.getElementById('alm-bar-'+d), cob=document.getElementById('alm-cob-'+d);
   if(!bar) return;
-  const dur=_almDur(), T0=toMin('10:30'), T1=toMin('15:30'), W=T1-T0;
+  const dur=_almDur(), T0=toMin('10:30'), T1=toMin('15:30');
   const comHora=ins.filter(i=>i.value);
-  bar.innerHTML=comHora.map((i,k)=>{const a=toMin(i.value);const l=Math.max(0,(a-T0)/W*100), w=Math.min(100-l,dur/W*100);
-    return `<i style="left:${l}%;width:${w}%;top:${2+(k%4)*5}px;background:${i.dataset.cor}"></i>`;}).join('');
+  // uma barra grossa embaixo do horário de cada uma, na mesma coluna
+  const row=bar.previousElementSibling;
+  bar.style.gridTemplateColumns=row?row.style.gridTemplateColumns:'';
+  const cells=row?[...row.children].slice(1):[];
+  bar.innerHTML='<b></b>'+cells.map(c=>{
+    if(!c.classList.contains('alm-in')||!c.value) return '<b></b>';
+    const a=toMin(c.value);
+    return `<i style="background:${c.dataset.cor}">${c.value}–${fromMinHHMM(a+dur)}</i>`;
+  }).join('');
   if(!comHora.length){cob.innerHTML='<span style="color:var(--t3)">sem horário marcado</span>';return;}
   // menor número de pessoas na loja durante os almoços
   const pres=ins.length; let min=pres;
