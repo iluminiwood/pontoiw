@@ -119,6 +119,10 @@ body{
 
 /* Animações de erro */
 .pin-dots.shake{animation:shake .45s;}
+.pin-dots.enviando .pin-dot{background:#10b981;border-color:#10b981;animation:iwEnv .7s ease-in-out infinite;}
+.pin-dots.enviando .pin-dot:nth-child(2){animation-delay:.1s}.pin-dots.enviando .pin-dot:nth-child(3){animation-delay:.2s}.pin-dots.enviando .pin-dot:nth-child(4){animation-delay:.3s}
+@keyframes iwEnv{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.6);opacity:.45}}
+.pin-pad.ocupado{pointer-events:none;opacity:.55;transition:opacity .15s}
 @keyframes shake{
   0%,100%{transform:translateX(0)}
   20%{transform:translateX(-10px)}40%{transform:translateX(10px)}
@@ -333,6 +337,41 @@ body.foto-on .totem-cam{display:block;}
 }
 /* Brilho de tela cheia no momento da batida */
 #glowFull{position:fixed;inset:0;pointer-events:none;z-index:40;box-shadow:inset 0 0 0 0 transparent;transition:box-shadow .25s;}
+
+/* ============================
+   VISUAL "VIDRO" — câmera em tela cheia + teclado de vidro (modo foto)
+   ============================ */
+body.foto-on .totem-layout{display:block;max-width:none;}
+body.foto-on .totem-cam{position:fixed;inset:0;display:block;z-index:1;min-height:0;}
+body.foto-on .cam-grad{background:linear-gradient(to bottom,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%);}
+body.foto-on .cam-top{top:clamp(22px,4.5vh,44px);}
+body.foto-on .cam-clock{font-size:clamp(44px,11vw,64px);font-weight:700;letter-spacing:0;}
+body.foto-on .cam-date{font-size:clamp(12px,3.2vw,15px);color:rgba(255,255,255,.85);margin-top:6px;}
+body.foto-on .cam-aviso{bottom:auto;top:calc(clamp(22px,4.5vh,44px) + clamp(80px,13vh,104px));}
+.cam-oval{position:absolute;left:50%;top:clamp(130px,22vh,200px);transform:translateX(-50%);width:min(56vw,30vh,250px);aspect-ratio:.8;border:2px dashed rgba(255,255,255,.55);border-radius:50%;pointer-events:none;z-index:5;transition:opacity .3s;}
+body:not(.foto-on) .cam-oval{display:none;}
+body.foto-on .totem-right{position:fixed;left:0;right:0;bottom:0;z-index:10;background:none;border:none!important;padding:0 clamp(24px,8vw,48px) clamp(18px,3.5vh,32px);transition:opacity .25s,transform .25s;}
+body.foto-on .pin-label{color:rgba(255,255,255,.8);text-shadow:0 1px 6px rgba(0,0,0,.6);font-size:13px;margin-bottom:10px;}
+body.foto-on .pin-dots{margin-bottom:14px;gap:12px;}
+body.foto-on .pin-dot{width:12px;height:12px;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.35);}
+body.foto-on .pin-dot.filled{background:#fff;border-color:#fff;transform:scale(1.1);}
+body.foto-on .pin-pad{width:min(340px,84vw);gap:8px;}
+body.foto-on .pin-key{aspect-ratio:auto;height:clamp(44px,6.6vh,58px);border-radius:13px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.26);color:#fff;font-size:clamp(20px,5.2vw,24px);font-weight:600;backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);text-shadow:0 1px 3px rgba(0,0,0,.25);}
+body.foto-on .pin-key:active{background:rgba(255,255,255,.32);transform:scale(.94);}
+body.foto-on .pin-key.ghost{background:none;border:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
+body.foto-on .pin-key.del-key{background:none;border:none;color:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;}
+/* celular fraco ou sem suporte a desfoque: vidro escuro liso */
+body.foto-on.lite .pin-key:not(.ghost):not(.del-key){backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,22,26,.55);}
+body.foto-on.lite .cam-greet{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,22,26,.78);}
+/* confirmação: cartão de vidro no lugar do teclado */
+body.foto-on .cam-greet{inset:auto 14px clamp(18px,3.5vh,32px) 14px;justify-content:center;padding:clamp(18px,3vh,26px) 16px;border-radius:24px;background:rgba(20,22,26,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.22);text-shadow:none;transform:translateY(16px);transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.2);}
+body.foto-on .cam-greet svg{width:52px;height:52px;padding:12px;box-sizing:border-box;border-radius:50%;background:#3dd68c;stroke:#04342C;stroke-width:3;margin-bottom:10px;}
+body.foto-on .cam-greet.erro svg{background:#f87171;stroke:#4a0f0f;}
+body.foto-on .cam-greet .g-txt{font-size:clamp(20px,5.4vw,26px);font-weight:700;}
+body.foto-on .cam-greet .g-sub{font-size:13px;}
+body.foto-on.confirmando .totem-right{opacity:0;transform:translateY(20px);pointer-events:none;}
+body.foto-on.confirmando .cam-greet{transform:none;}
+body.foto-on.confirmando .cam-oval{opacity:0;}
 </style>
 </head>
 <body>
@@ -405,10 +444,11 @@ body.foto-on .totem-cam{display:block;}
     <!-- Painel câmera (modo foto — plano pago + totem) -->
     <div class="totem-cam" id="totemCam">
       <video class="cam-vid" id="camVid" autoplay playsinline muted></video>
-      <canvas class="cam-shot" id="camShot" width="600" height="600"></canvas>
+      <canvas class="cam-shot" id="camShot" width="480" height="480"></canvas>
       <div class="cam-grad"></div>
       <div class="cam-flash" id="camFlash"></div>
       <div class="cam-glow" id="camGlow"></div>
+      <div class="cam-oval" id="camOval"></div>
       <div class="cam-top" id="camTop">
         <div class="cam-clock" id="camClock">--:--</div>
         <div class="cam-date" id="camDate">—</div>
@@ -558,8 +598,9 @@ if(!TOKEN){
     const btn=e.target.closest('.pin-key');
     if(!btn||btn.classList.contains('ghost')) return;
     const k=btn.dataset.k;
+    if(enviando) return;
     if(k==='del'){ pin=pin.slice(0,-1); renderDots(); return; }
-    if(pin.length>=4) return;
+    if(pin.length>=4||enviando) return;
     pin+=k; renderDots();
     if(pin.length===4) setTimeout(confirmarPin,160);
   });
@@ -580,12 +621,14 @@ async function initCamera(){
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return;
     camStream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:'user',width:{ideal:640},height:{ideal:640}}, audio:false
+      video:{facingMode:'user',width:{ideal:480},height:{ideal:480}}, audio:false
     });
     const v=document.getElementById('camVid');
     if(v){ v.srcObject=camStream; await v.play().catch(()=>{}); }
     document.body.classList.add('foto-on'); // ativa o layout de câmera
+    try{ const fraco=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=2); const semBlur=!(window.CSS&&(CSS.supports('backdrop-filter','blur(2px)')||CSS.supports('-webkit-backdrop-filter','blur(2px)'))); if(fraco||semBlur) document.body.classList.add('lite'); }catch(e){}
     camReady=true;
+    manterAcordada();
   }catch(e){ camReady=false; /* sem permissão/câmera: layout normal, ponto segue sem foto */ }
 }
 
@@ -599,19 +642,51 @@ function capturarFoto(){
     cx.save(); cx.scale(-1,1); cx.translate(-c.width,0);
     cx.drawImage(v,0,0,c.width,c.height);
     cx.restore();
-    return c.toDataURL('image/jpeg',0.7); // qualidade média
+    return c.toDataURL('image/jpeg',0.65); // leve, mas dá pra reconhecer o rosto
   }catch(e){ return null; }
 }
 
+// Mantém a função da foto "acordada" enquanto o totem está aberto (evita a demora de ligar)
+let _aquecTimer=null;
+function cutucarFuncao(){
+  if(!FOTO_ON||document.visibilityState!=='visible') return;
+  fetch(SB_URL+'/functions/v1/kiosk-bater-foto',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY},
+    body:'{"ping":true}'
+  }).catch(()=>{});
+}
+function manterAcordada(){
+  cutucarFuncao();
+  if(_aquecTimer) clearInterval(_aquecTimer);
+  _aquecTimer=setInterval(cutucarFuncao,4*60*1000);
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') cutucarFuncao(); });
+}
+
+// Estado "registrando…": bolinhas pulsando e teclado travado até a resposta
+var enviando=false;
+function setEnviando(on){
+  enviando=on;
+  const d=document.getElementById('pinDots'), pad=document.getElementById('pinPad');
+  if(d) d.classList.toggle('enviando',on);
+  if(pad) pad.classList.toggle('ocupado',on);
+}
+function flashFoto(){
+  const flash=document.getElementById('camFlash');
+  if(flash){ flash.style.opacity='.8'; setTimeout(()=>{flash.style.opacity='0';},150); }
+}
+
 async function confirmarPin(){
+  if(enviando) return;
   const pinAtual=pin;
-  pin=''; renderDots();
+  setEnviando(true);
   let data=null, tratado=false;
 
   // Caminho COM foto (só se habilitado e câmera pronta) via Edge Function segura
   if(FOTO_ON && camReady){
     const foto=capturarFoto();
     if(foto){
+      flashFoto(); // retorno imediato: a foto foi tirada
       try{
         const resp=await fetch(SB_URL+'/functions/v1/kiosk-bater-foto',{
           method:'POST',
@@ -631,8 +706,22 @@ async function confirmarPin(){
     }catch(e){ data=null; }
   }
 
+  pin=''; setEnviando(false); renderDots();
   if(!data || data.erro){ animarErro(); return; }
-  mostrarConfirmacao(data);
+  try{ mostrarConfirmacao(data); }
+  catch(e){
+    // Se a animação da câmera falhar, ainda assim mostra que deu certo
+    console.error('confirmacao',e);
+    const ov=document.getElementById('confirmOverlay');
+    if(ov){
+      document.getElementById('confTitle').textContent='Ponto registrado';
+      document.getElementById('confHora').textContent=data.hora||'';
+      document.getElementById('confTipo').textContent=(data.nome||'').split(' ')[0];
+      document.getElementById('confMotiv').textContent='';
+      ov.className='overlay open ok';
+      setTimeout(()=>ov.classList.remove('open'),3500);
+    }
+  }
 }
 
 function animarErro(){
@@ -654,7 +743,7 @@ function animarErro(){
 }
 
 function mostrarConfirmacao(data){
-  const nome=data.nome.split(' ')[0];
+  const nome=String(data.nome||'').split(' ')[0];
   const msg=montarMsg(data.numero||1,data.tipo,nome);
   // Modo foto: mostra sobre a câmera (flash + brilho verde + frame congelado + saudação)
   if(FOTO_ON && camReady){
@@ -688,7 +777,7 @@ function efeitoCamera(ok, titulo, sub){
   const gtxt=document.getElementById('camGreetTxt');
   const gsub=document.getElementById('camGreetSub');
   // flash branco (foto sendo tirada)
-  if(flash){ flash.style.opacity='.8'; setTimeout(()=>{flash.style.opacity='0';},150); }
+  // (o flash agora acontece na hora da captura, em flashFoto)
   // congela o frame (só no sucesso; no erro mantém o vídeo)
   if(ok && shot && shot.getContext) shot.style.display='block';
   // brilho verde/vermelho na TELA TODA
@@ -700,9 +789,11 @@ function efeitoCamera(ok, titulo, sub){
   if(gicon) gicon.innerHTML = ok
     ? '<polyline points="20 6 9 17 4 12"/>'
     : '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>';
+  if(greet) greet.classList.toggle('erro',!ok);
+  document.body.classList.add('confirmando');
   if(gtxt) gtxt.textContent=titulo;
   if(gsub) gsub.textContent=sub;
-  if(top) top.style.opacity='0';
+  if(top) top.style.opacity=document.body.classList.contains('foto-on')?'1':'0';
   if(aviso) aviso.style.opacity='0';
   if(greet) greet.style.opacity='1';
   // volta ao normal
@@ -711,6 +802,7 @@ function efeitoCamera(ok, titulo, sub){
     if(glowF) glowF.style.boxShadow='inset 0 0 0 0 transparent';
     if(glow) glow.style.boxShadow='inset 0 0 0 0 transparent';
     if(greet) greet.style.opacity='0';
+    document.body.classList.remove('confirmando');
     if(top) top.style.opacity='1';
     if(aviso) aviso.style.opacity='1';
     if(shot) shot.style.display='none';
