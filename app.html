@@ -1219,6 +1219,17 @@ tr:hover td{background:rgba(255,255,255,.02);}
 </div>
 
 <!-- MODAL CONFIGURAÇÕES DA EMPRESA -->
+<div class="moverlay" id="m-fechamento">
+  <div class="modal">
+    <div class="mhandle"></div>
+    <div class="mtitle">Fechamento do banco de horas</div>
+    <div style="font-size:13px;color:var(--t2);margin-bottom:1rem">Saldo de cada funcionário para mandar à contabilidade. Os dias que ainda não aconteceram entram como jornada cumprida.</div>
+    <div class="field"><label>Fechar até</label><input type="date" id="fech-fim"></div>
+    <div class="field"><label>Folga coletiva a descontar de todos (opcional)</label><input type="date" id="fech-folga1">
+      <input type="date" id="fech-folga2" style="margin-top:8px"></div>
+    <div class="mactions"><button class="btn-sm" onclick="document.getElementById('m-fechamento').classList.remove('open')">Cancelar</button><button class="btn" onclick="gerarFechamentoBanco()">Gerar PDF</button></div>
+  </div>
+</div>
 <div class="moverlay" id="m-config">
   <div class="modal wide">
     <div class="mhandle"></div>
@@ -4105,9 +4116,97 @@ async function renderBanco(c){
       <input type="date" id="banco-ate" onchange="onPeriodoChange('banco',reloadBanco)">
     </div>
     <button class="btn-sm" onclick="gerarRelBanco()" style="white-space:nowrap;margin-left:auto;display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>Acertos (PDF)</button>
+    <button class="btn-sm accent" onclick="abrirFechamento()" style="white-space:nowrap;display:flex;align-items:center;gap:5px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><polyline points="9 15 11 17 15 13"/></svg>Fechamento (PDF)</button>
   </div>
   <div id="banco-body"><div class="loading">Carregando...</div></div>`;
   await reloadBanco();
+}
+
+// ===== Fechamento do banco de horas (PDF para a contabilidade) =====
+function abrirFechamento(){
+  const h=_fHoje(), y=h.slice(0,4), sem2=h.slice(5,7)>'06';
+  document.getElementById('fech-fim').value=sem2?y+'-12-31':y+'-06-30';
+  document.getElementById('fech-folga1').value='';
+  document.getElementById('fech-folga2').value='';
+  document.getElementById('m-fechamento').classList.add('open');
+}
+async function gerarFechamentoBanco(){
+  const dBR=ds=>ds?ds.split('-').reverse().join('/'):'', dDM=ds=>ds?ds.split('-').reverse().slice(0,2).join('/'):'';
+  const fim=document.getElementById('fech-fim').value;
+  const folgas=[document.getElementById('fech-folga1').value,document.getElementById('fech-folga2').value].filter(Boolean);
+  if(!fim){toast('Escolha até quando fechar.','err');return;}
+  const hoje=_fHoje(), ontem=_fAdd(hoje,-1);
+  const semIni=fim.slice(5,7)>'06'?fim.slice(0,4)+'-07-01':fim.slice(0,4)+'-01-01';
+  const tGer=toast('Gerando fechamento...','info',0);
+  try{ await carregarJsPDF(); }catch(e){ tGer&&tGer.remove(); toast('Não foi possível carregar o gerador de PDF.','err'); return; }
+  // início de cada um: depois do último acerto, senão começo do semestre (respeitando admissão e início do controle)
+  const iniDe=f=>{let i=cortePorCpf[f.cpf]||semIni; const a=_inicioF(f.admissao||i); return a>i?a:i;};
+  const minIni=funcionarios.map(iniDe).sort()[0]||semIni;
+  let regs=[],from=0;
+  while(true){
+    const{data:lote}=await sb.from('iw_registros_ponto').select('cpf,data_local,data_hora_local,tipo').gte('data_local',minIni).lte('data_local',fim).order('id').range(from,from+999);
+    if(!lote||!lote.length)break; regs=regs.concat(lote); if(lote.length<1000)break; from+=1000;
+  }
+  const dias={};
+  regs.forEach(r=>{const k=r.cpf+'_'+r.data_local;(dias[k]=dias[k]||[]).push({hora:r.data_hora_local?.slice(11,16)||'00:00',tipo:r.tipo});});
+  const linhas=[]; let totPos=0,totNeg=0;
+  funcionarios.forEach(f=>{
+    const ini=iniDe(f);
+    let real=0, folgaMin=0, temPrevisto=false;
+    for(let d=new Date(ini+'T12:00:00');d<=new Date(fim+'T12:00:00');d.setDate(d.getDate()+1)){
+      const ds=d.toISOString().split('T')[0];
+      const bats=dias[f.cpf+'_'+ds];
+      const ehFolgaColetiva=folgas.includes(ds);
+      if(ds<hoje){
+        const r=saldoDoDia(ds,bats,f.cpf);
+        if(r.classe==='util'&&r.semBatida) continue;
+        if(!r.conta) continue;
+        if(ehFolgaColetiva&&r.classe==='folga_comp') folgaMin+=r.saldo; else real+=r.saldo;
+      } else {
+        // dias que ainda não terminaram
+        if(ehFolgaColetiva||diasFolgaCompCpf.has(f.cpf+'_'+ds)){
+          if(isDiaUtilFunc(ds,f.cpf)) folgaMin-=jornadaMinF(ds,f.cpf);
+        } else if(isDiaUtilFunc(ds,f.cpf)) temPrevisto=true;
+      }
+    }
+    const final=real+folgaMin;
+    if(final>0) totPos+=final; else totNeg+=final;
+    linhas.push([f.nome, f.cpf||'—', (real>=0?'+':'')+fromMin(real), temPrevisto?'0h (previsto)':'—', folgaMin?fromMin(folgaMin):'—', (final>=0?'+':'')+fromMin(final), final>0?'Horas a pagar':final<0?'Horas a descontar':'Zerado']);
+  });
+  const { jsPDF } = window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+  doc.setFillColor(16,185,129); doc.rect(0,0,297,22,'F');
+  doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(15);
+  doc.text((empresaNome||'Empresa').toUpperCase(),14,11);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Fechamento do banco de horas',14,17.5);
+  doc.setTextColor(40,40,50); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('Período: '+dBR(semIni)+' a '+dBR(fim)+' (desde o último acerto de cada funcionário)',14,31);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9);
+  doc.text('Gerado em '+dBR(hoje)+'. Batidas reais até '+dBR(ontem)+'.',14,36.5);
+  doc.autoTable({
+    startY:42,
+    head:[['Funcionário','CPF','Saldo até '+dDM(ontem),'Dias até '+dDM(fim),'Folga descontada'+(folgas.length?' ('+folgas.map(dDM).join(', ')+')':''),'Saldo final','Situação']],
+    body:linhas,
+    styles:{fontSize:9,cellPadding:2.4},
+    headStyles:{fillColor:[240,244,242],textColor:[40,40,50],fontStyle:'bold'},
+    columnStyles:{2:{halign:'right'},3:{halign:'center'},4:{halign:'right'},5:{halign:'right',fontStyle:'bold'}},
+    didParseCell:(dd)=>{ if(dd.section==='body'&&(dd.column.index===5||dd.column.index===6)){ const v=String(dd.row.raw[5]); dd.cell.styles.textColor=v.startsWith('-')?[200,50,50]:v==='+0h'?[90,90,100]:[16,140,100]; } }
+  });
+  let y=doc.lastAutoTable.finalY+8;
+  doc.setFont('helvetica','bold'); doc.setFontSize(10);
+  doc.text('Total a pagar: +'+fromMin(totPos)+'     Total a descontar: '+fromMin(totNeg),14,y);
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(90,90,100);
+  y+=7;
+  doc.text('Os dias de '+dBR(hoje)+' até '+dBR(fim)+' que ainda não aconteceram entram como jornada cumprida (0h). Atrasos ou horas extras nesses dias entram no próximo período.',14,y,{maxWidth:269});
+  if(folgas.length){ y+=5; doc.text('Folga coletiva: a jornada do dia foi descontada do banco de todos ('+folgas.map(dBR).join(', ')+').',14,y,{maxWidth:269}); }
+  y+=16; doc.setDrawColor(150,150,160); doc.line(14,y,110,y);
+  doc.text('Responsável · '+(empresaNome||''),14,y+4.5);
+  doc.line(150,y,246,y); doc.text('Data',150,y+4.5);
+  tGer&&tGer.remove();
+  doc.save('fechamento-banco-'+fim+'.pdf');
+  document.getElementById('m-fechamento').classList.remove('open');
+  toast('Fechamento gerado.','ok');
 }
 
 async function reloadBanco(){
