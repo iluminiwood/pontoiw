@@ -2175,6 +2175,18 @@ function cargaSemanalMin(ds){
   if(TIPO_JORNADA==='escala') return (j.min[1]||0)*4+(j.min[6]||0); // seg–sáb menos 1 folga (normalmente num dia de semana)
   return [1,2,3,4,5].reduce((t,d)=>t+(j.min[d]||0),0);
 }
+// Valor da hora segue a jornada: salário ÷ (carga semanal × 5). 44h→220, 42h→210.
+function divisorMes(ds){ const c=cargaSemanalMin(ds||hojeISO()); return c>0 ? c/60*5 : 220; }
+function valorHoraF(f,ds){ return f&&f.salario ? Number(f.salario)/divisorMes(ds) : 0; }
+// Texto da jornada num período: se mudou no meio, mostra as duas
+function cargaPeriodoHtml(ini,fim){
+  const ate=fim>hojeISO()?hojeISO():fim;
+  const a=_hm(cargaSemanalMin(ini)), b=_hm(cargaSemanalMin(ate));
+  if(a===b) return a+'/sem';
+  const mud=(typeof JORNADAS!=='undefined'?JORNADAS:[]).filter(x=>x.vigente_desde>ini&&x.vigente_desde<=ate).map(x=>x.vigente_desde).sort().pop();
+  const dm=mud?mud.split('-').reverse().slice(0,2).join('/'):'';
+  return `${b}/sem<div style="font-size:10px;font-weight:600;color:var(--t2);margin-top:2px">${a} até ${dm?_fAdd(mud,-1).split('-').reverse().slice(0,2).join('/'):'a mudança'}</div>`;
+}
 function cargaSemanalHtml(){
   const h=hojeISO(), atual=_hm(cargaSemanalMin(h));
   const prox=(typeof JORNADAS!=='undefined'?JORNADAS:[]).find(x=>x.vigente_desde>h);
@@ -3797,7 +3809,7 @@ async function abrirComprovanteById(id){
   }
   // Busca salário do funcionário
   const f=funcionarios.find(x=>x.cpf===a.cpf)||{};
-  const vlrHora=f.salario?f.salario/220:0; // mesma fórmula do reloadBanco
+  const vlrHora=valorHoraF(f,a.periodo_fim||hojeISO()); // segue a jornada
   abrirComprovante({
     id:a.id,
     funcionario_nome:a.funcionario_nome,cpf:a.cpf,
@@ -3819,7 +3831,7 @@ async function editarAcerto(id){
     a=data;
   }
   const f=funcionarios.find(x=>x.cpf===a.cpf)||{};
-  const vlrHora=f.salario?f.salario/220:0; // mesma fórmula do reloadBanco
+  const vlrHora=valorHoraF(f,a.periodo_fim||hojeISO()); // segue a jornada
 
   // Preenche contexto como edição
   acertoCtx={
@@ -4161,7 +4173,7 @@ async function reloadBanco(){
     if(corteCpf && iniAdm<corteCpf) iniAdm=corteCpf;
     const dIni2=new Date(iniAdm+'T12:00:00'),dFim2=new Date(fim+'T12:00:00');
     const hoje2=new Date().toISOString().split('T')[0];
-    let saldo=0,dias=0,extras=0,devendo=0,atrasos=0,faltas=0;
+    let saldo=0,dias=0,extras=0,devendo=0,atrasos=0,faltas=0,custoExtras=0,custoDevendo=0;
 
     for(let dia=new Date(dIni2);dia<=dFim2;dia.setDate(dia.getDate()+1)){
       const ds=dia.toISOString().split('T')[0];
@@ -4172,7 +4184,9 @@ async function reloadBanco(){
       // Não conta: dia incompleto, excluído (férias/afast) ou folga sem trabalho
       if(!r.conta) continue;
       saldo+=r.saldo;dias++;
-      if(r.saldo>0)extras+=r.saldo;else if(r.saldo<0)devendo+=Math.abs(r.saldo);
+      const vhDia=valorHoraF(f,ds);
+      if(r.saldo>0){extras+=r.saldo;custoExtras+=r.saldo/60*vhDia;}
+      else if(r.saldo<0){devendo+=Math.abs(r.saldo);custoDevendo+=Math.abs(r.saldo)/60*vhDia;}
       // Atraso só faz sentido em dia útil
       if(r.classe==='util'){
         const sorted=[...bats].sort((a,b)=>a.hora.localeCompare(b.hora));
@@ -4183,10 +4197,10 @@ async function reloadBanco(){
     saldoGeral+=saldo;
 
     const sc=saldo>=0?'var(--g)':'var(--r)';
-    const vlrHora=f.salario?f.salario/220:0;
-    const custoExtras=vlrHora?extras/60*vlrHora:0;
-    const custoDevendo=vlrHora?devendo/60*vlrHora:0;
+    const vlrHora=valorHoraF(f,fim>hoje2?hoje2:fim); // valor da hora atual (segue a jornada)
     const saldoLiq=custoExtras-custoDevendo;
+    // valor médio do período, usado no acerto (cada dia vale o preço da hora daquele dia)
+    const vlrHoraAcerto=(saldo&&f.salario)?Math.abs(saldoLiq/(saldo/60)):vlrHora;
     const fmtBRL=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
     const custoHtml=vlrHora?`
@@ -4226,11 +4240,11 @@ async function reloadBanco(){
         <div class="fstat"><div class="fstat-l">Horas devendo</div><div class="fstat-v" style="color:${devendo?'var(--r)':'var(--t1)'}">${devendo?'-'+fromMin(devendo):'0h'}</div></div>
         <div class="fstat"><div class="fstat-l">Atrasos</div><div class="fstat-v" style="color:${atrasos?'var(--o)':'var(--g)'}">${atrasos}</div></div>
         <div class="fstat"><div class="fstat-l">Faltas</div><div class="fstat-v" style="color:${faltas?'var(--r)':'var(--g)'}">${faltas}</div></div>
-        <div class="fstat"><div class="fstat-l">Jornada</div><div class="fstat-v">44h/sem</div></div>
+        <div class="fstat"><div class="fstat-l">Jornada</div><div class="fstat-v">${cargaPeriodoHtml(iniAdm,fim)}</div></div>
       </div>
       ${custoHtml}
       <div style="display:flex;align-items:center;justify-content:space-between;margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--b1);gap:8px;flex-wrap:wrap">
-        ${gerarHtmlAcertos(f.cpf,f.nome,f.id,saldo,vlrHora)}
+        ${gerarHtmlAcertos(f.cpf,f.nome,f.id,saldo,vlrHoraAcerto)}
       </div>
     </div>`;
   });
@@ -4944,7 +4958,7 @@ async function renderEquipe(c){
     const fmtDate=ds=>{if(!ds)return'—';const[y,m,dv]=ds.split('-');return dv+'/'+m+'/'+y;};
     const fmtAniv=ds=>{if(!ds)return'—';const[y,m,dv]=ds.split('-');return dv+'/'+m;};
     const salStr=f.salario?'R$ '+Number(f.salario).toLocaleString('pt-BR'):'—';
-    const vhStr=f.salario?'R$ '+(f.salario/220).toFixed(2):'—';
+    const vhStr=f.salario?'R$ '+valorHoraF(f).toFixed(2):'—';
     const exp=infoExperiencia(f.admissao);
     const prazoTxt=r=>r<=0?'hoje':'faltam '+r+'d';
     const expHtml=exp?`<div style="background:var(--ad);border:1px solid rgba(16,185,129,.22);border-radius:9px;padding:.55rem .7rem;margin-bottom:.6rem">
